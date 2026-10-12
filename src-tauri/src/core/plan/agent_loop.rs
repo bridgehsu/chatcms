@@ -5,7 +5,7 @@ use serde_json::Value;
 use tauri::{AppHandle, Emitter, State};
 use tokio::sync::watch;
 
-use super::{build_api_messages, compress};
+use super::{build_api_messages, build_isolated_script_followup_messages, compress};
 use crate::core::tools;
 use crate::agents::AgentState;
 use crate::core::execute;
@@ -24,6 +24,8 @@ pub async fn run_agent_loop(
     workspace_dir: Option<&str>,
     mut abort_rx: watch::Receiver<bool>,
     trace: &mut ChatTrace,
+    // @脚本+旁白：只组本轮 user/tool，防止历史旧 JD 污染
+    isolate_script_followup: bool,
 ) -> Result<()> {
     let mut total_input_tokens: u32 = 0;
     let mut total_output_tokens: u32 = 0;
@@ -76,7 +78,17 @@ pub async fn run_agent_loop(
         }
 
         if api_messages.is_empty() {
-            *api_messages = build_api_messages(state, sid, &profile.kind);
+            *api_messages = if isolate_script_followup {
+                build_isolated_script_followup_messages(state, sid, &profile.kind)
+            } else {
+                build_api_messages(state, sid, &profile.kind)
+            };
+            if isolate_script_followup {
+                trace.mark(
+                    "isolate_script_followup",
+                    format!("msg_count={}", api_messages.len()),
+                );
+            }
         }
 
         {

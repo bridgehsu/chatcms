@@ -1,4 +1,5 @@
-import { HashRouter, Navigate, Route, Routes } from "react-router-dom";
+import { lazy, Suspense } from "react";
+import { HashRouter, Navigate, Route, Routes, useParams } from "react-router-dom";
 import { App as AntdApp, ConfigProvider, theme } from "antd";
 import { useThemeStore } from "@/stores/useThemeStore";
 import { AppLayout } from "@/layout/AppLayout";
@@ -9,10 +10,7 @@ import { ContentPage } from "@/views/content";
 import { ImagesPage, ImageGeneratePage } from "@/views/images";
 import { VideosPage, VideoStudioPage } from "@/views/videos";
 import { AccountsPage } from "@/views/accounts";
-import {
-  MediaPlatformsPage,
-  ScriptPackageEditPage,
-} from "@/views/media-platforms";
+import { ScriptsPage } from "@/views/scripts";
 import { SchedulesPage, WorkflowEditorPage } from "@/views/schedules";
 import { SkillsPage } from "@/views/skills";
 import { AgentsPage } from "@/views/agents";
@@ -28,6 +26,19 @@ import {
 import { EvalPage } from "@/views/settings/EvalPage";
 import { ObservabilityPage } from "@/views/settings/ObservabilityPage";
 import { GeneralPage } from "@/views/settings/GeneralPage";
+
+/** 编辑页含 CodeMirror，按需加载，避免拖垮首屏 */
+const ScriptsEditPage = lazy(() =>
+  import("@/views/scripts/pages/EditPage").then((m) => ({
+    default: m.ScriptsEditPage,
+  })),
+);
+
+/** 旧 /media-platforms/:id/edit → /scripts/:id/edit */
+const LegacyScriptEditRedirect = () => {
+  const { packageId } = useParams();
+  return <Navigate to={`/scripts/${packageId ?? ""}/edit`} replace />;
+};
 
 const App = () => {
   const resolved = useThemeStore((s) => s.resolved);
@@ -56,22 +67,35 @@ const App = () => {
               <Route path="videos" element={<VideosPage />} />
               <Route path="videos/generate" element={<Navigate to="/videos/studio?mode=model" replace />} />
               <Route path="videos/studio" element={<VideoStudioPage />} />
-              <Route path="media-platforms" element={<MediaPlatformsPage />} />
+              <Route path="scripts" element={<ScriptsPage />} />
+              <Route
+                path="scripts/:packageId/edit"
+                element={
+                  <Suspense fallback={<div className="page page-scroll">加载编辑器…</div>}>
+                    <ScriptsEditPage />
+                  </Suspense>
+                }
+              />
+              {/* 旧路径兼容 */}
+              <Route
+                path="media-platforms"
+                element={<Navigate to="/scripts" replace />}
+              />
               <Route
                 path="media-platforms/:packageId/edit"
-                element={<ScriptPackageEditPage />}
+                element={<LegacyScriptEditRedirect />}
               />
               <Route
                 path="media-platforms/new"
-                element={<Navigate to="/media-platforms" replace />}
+                element={<Navigate to="/scripts" replace />}
               />
               <Route
                 path="media-platforms/:platformId/script"
-                element={<Navigate to="/media-platforms" replace />}
+                element={<Navigate to="/scripts" replace />}
               />
               <Route
                 path="media-platforms/:platformId/collect-script"
-                element={<Navigate to="/media-platforms" replace />}
+                element={<Navigate to="/scripts" replace />}
               />
               <Route path="accounts" element={<AccountsPage />} />
               <Route path="crawler" element={<Navigate to="/accounts" replace />} />

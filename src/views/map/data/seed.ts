@@ -10,7 +10,7 @@ export const createSeedState = (): BusinessMapState => ({
   note: "",
   favorites: [
     { id: id(), title: "智能会话", desc: "Ask / Agent / Search 工作台", mark: "聊", url: "#/chat", tone: "red" },
-    { id: id(), title: "内容发布", desc: "多平台一键分发", mark: "发", url: "#/media-platforms", tone: "teal" },
+    { id: id(), title: "内容发布", desc: "多平台一键分发", mark: "发", url: "#/scripts", tone: "teal" },
     { id: id(), title: "图片生成", desc: "AI 生成封面与配图", mark: "图", url: "#/images/generate", tone: "violet" },
     { id: id(), title: "视频工厂", desc: "素材库与成片管理", mark: "视", url: "#/videos", tone: "blue" },
     { id: id(), title: "调度中心", desc: "自动化工作流管理", mark: "调", url: "#/schedules", tone: "amber" },
@@ -127,7 +127,7 @@ export const createSeedState = (): BusinessMapState => ({
       locked: true,
       collapsed: false,
       links: [
-        { id: id(), title: "多平台发布", desc: "统一管理各平台发布", mark: "发", url: "#/media-platforms", tone: "teal" },
+        { id: id(), title: "多平台发布", desc: "统一管理各平台发布", mark: "发", url: "#/scripts", tone: "teal" },
         { id: id(), title: "定时任务", desc: "自动定时发布工作流", mark: "定", url: "#/schedules", tone: "amber" },
         { id: id(), title: "渠道推送", desc: "Telegram 等外发通道", mark: "推", url: "#/settings/channels", tone: "blue" },
         { id: id(), title: "内容日历", desc: "发布计划与内容排期", mark: "历", url: "#/schedules", tone: "violet" },

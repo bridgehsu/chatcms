@@ -154,9 +154,16 @@ pub fn script_pkg_create(
     app: AppHandle,
     code: String,
     name: String,
+    platform: Option<String>,
     notes: Option<String>,
 ) -> Result<ScriptPackageDetail, String> {
-    super::packages::create_package(&app, code, name, notes.unwrap_or_default())
+    super::packages::create_package(
+        &app,
+        code,
+        name,
+        platform.unwrap_or_default(),
+        notes.unwrap_or_default(),
+    )
 }
 
 #[tauri::command]
@@ -165,6 +172,7 @@ pub fn script_pkg_update(
     id: String,
     name: String,
     code: String,
+    platform: Option<String>,
     enabled: bool,
     entry_path: String,
     notes: Option<String>,
@@ -174,6 +182,7 @@ pub fn script_pkg_update(
         id,
         name,
         code,
+        platform.unwrap_or_default(),
         enabled,
         entry_path,
         notes.unwrap_or_default(),

@@ -3,7 +3,7 @@ import { javascript } from "@codemirror/lang-javascript";
 import { oneDark } from "@codemirror/theme-one-dark";
 import { EditorView } from "@codemirror/view";
 import { useThemeStore } from "@/stores/useThemeStore";
-import { SCRIPT_EDITOR_PLACEHOLDER } from "../pageScriptContract";
+import { SCRIPT_EDITOR_PLACEHOLDER } from "@/utils/pageScript";
 
 const lightTheme = EditorView.theme(
   {
@@ -69,14 +69,23 @@ type Props = {
   onChange: (value: string) => void;
   /** 切换文件时强制 remount，避免光标/历史串档 */
   fileKey: string;
+  placeholder?: string;
+  className?: string;
 };
 
-export const ScriptCodeEditor = ({ value, onChange, fileKey }: Props) => {
+/** 渠道 / 插件脚本用 CodeMirror 编辑器（主题随外观） */
+export const ScriptCodeEditor = ({
+  value,
+  onChange,
+  fileKey,
+  placeholder = SCRIPT_EDITOR_PLACEHOLDER,
+  className = "script-pkg-editor__cm",
+}: Props) => {
   const resolved = useThemeStore((s) => s.resolved);
   const isDark = resolved === "dark";
 
   return (
-    <div className="script-pkg-editor__cm">
+    <div className={className}>
       <CodeMirror
         key={fileKey}
         value={value}
@@ -99,7 +108,7 @@ export const ScriptCodeEditor = ({ value, onChange, fileKey }: Props) => {
           searchKeymap: true,
           history: true,
         }}
-        placeholder={SCRIPT_EDITOR_PLACEHOLDER}
+        placeholder={placeholder}
         onChange={onChange}
       />
     </div>

@@ -88,3 +88,40 @@ pub fn build_api_messages(state: &State<'_, AgentState>, sid: &str, kind: &str) 
         _ => provider::messages_to_openai(msgs),
     }
 }
+
+/// @脚本旁白跟随时：只带本轮最后一条 user + 其后的 tool 结果，避免历史旧岗位串进回答。
+pub fn build_isolated_script_followup_messages(
+    state: &State<'_, AgentState>,
+    sid: &str,
+    kind: &str,
+) -> Vec<Value> {
+    use crate::chat::{Message, Role};
+
+    let slice: Vec<Message> = {
+        let sessions = state.sessions.lock().unwrap();
+        let msgs = sessions
+            .get(sid)
+            .map(|s| s.messages.as_slice())
+            .unwrap_or(&[]);
+
+        let last_user = msgs
+            .iter()
+            .rposition(|m| m.role == Role::User)
+            .unwrap_or(0);
+
+        msgs[last_user..]
+            .iter()
+            .filter(|m| matches!(m.role, Role::User | Role::Tool))
+            .cloned()
+            .collect()
+    };
+
+    if slice.is_empty() {
+        return build_api_messages(state, sid, kind);
+    }
+
+    match kind {
+        "anthropic" => provider::messages_to_anthropic(&slice),
+        _ => provider::messages_to_openai(&slice),
+    }
+}

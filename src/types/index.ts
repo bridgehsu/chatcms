@@ -432,6 +432,8 @@ export interface ScriptPackage {
   id: string;
   code: string;
   name: string;
+  /** 所属平台展示名，如 BOSS直聘 */
+  platform: string;
   enabled: boolean;
   entry_path: string;
   published_version: number;

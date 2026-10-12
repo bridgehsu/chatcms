@@ -350,12 +350,16 @@ CREATE TABLE IF NOT EXISTS script_pkg (
     id                 TEXT    PRIMARY KEY,
     code               TEXT    NOT NULL,
     name               TEXT    NOT NULL,
+    platform           TEXT    NOT NULL DEFAULT '',
     enabled            INTEGER NOT NULL DEFAULT 1,
     entry_path         TEXT    NOT NULL DEFAULT 'main.js',
     published_version  INTEGER NOT NULL DEFAULT 0,
     notes              TEXT    NOT NULL DEFAULT '',
     updated            INTEGER NOT NULL
 );
+
+-- 兼容旧库
+ALTER TABLE script_pkg ADD COLUMN platform TEXT NOT NULL DEFAULT '';
 
 CREATE UNIQUE INDEX IF NOT EXISTS idx_script_pkg_code ON script_pkg(code);
 CREATE INDEX IF NOT EXISTS idx_script_pkg_updated ON script_pkg(updated DESC);

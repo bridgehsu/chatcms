@@ -107,7 +107,7 @@ export const NAV_ENTRIES: NavEntry[] = [
         Icon: IconAccounts,
       },
       {
-        path: "/media-platforms",
+        path: "/scripts",
         label: "插件脚本",
         description: "多文件 JS 脚本包；单步页面动作，供任务串联或插件 @",
         Icon: IconMedia,
@@ -239,7 +239,7 @@ const leafForPath = (pathname: string) => {
 export const titleForPath = (pathname: string): string => {
   if (pathname === "/images/generate") return "AI 生成图片";
   if (pathname === "/videos/generate" || pathname === "/videos/studio") return "制片";
-  if (pathname.match(/^\/media-platforms\/[^/]+\/edit$/)) return "编辑脚本";
+  if (pathname.match(/^\/scripts\/[^/]+\/edit$/)) return "编辑脚本";
   return leafForPath(pathname)?.label ?? "ChatCMS";
 };
 

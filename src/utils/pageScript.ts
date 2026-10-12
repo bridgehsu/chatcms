@@ -3,7 +3,6 @@
  *
  * 运行时：优先 Chrome userScripts；未开启时可由扩展 debugger 回退。
  * 有会话文案时前置 `const __CHATCMS_INPUT__ = "..."`。
- * 防风控请开启扩展详情中的「允许运行用户脚本」并重载。
  */
 
 export type ScriptLintIssue = {

@@ -4804,7 +4804,7 @@ body.is-resizing-session-pane {
 .mcp-dot.disconnected { background: var(--text-dim); }
 .mcp-dot.error { background: #ff6b6b; }
 
-.mcp-server-name { font-size: 13px; font-weight: 600; }
+.mcp-server-name { font-size: 13px; font-weight: 400; }
 .mcp-server-cmd { font-size: 11px; color: var(--text-dim); font-family: monospace; margin-top: 2px; }
 .mcp-server-status { font-size: 11px; color: var(--text-dim); margin-top: 2px; }
 .mcp-error-msg { color: #ff6b6b; }
@@ -5122,7 +5122,7 @@ body.is-resizing-session-pane {
   background: color-mix(in srgb, var(--bg-3) 70%, var(--bg-2));
   color: var(--text-dim);
   font-size: 12px;
-  font-weight: 600;
+  font-weight: 400;
   letter-spacing: 0.03em;
   text-transform: none;
   white-space: nowrap;
@@ -5142,8 +5142,26 @@ body.is-resizing-session-pane {
 
 .model-table__name {
   font-size: 15px;
-  font-weight: 600;
+  font-weight: 400;
   color: var(--text);
+}
+
+/* 桌面端表格正文不加粗（CabinX / antd Table + 存量 model-table） */
+.ant-table {
+  font-weight: 400;
+}
+.ant-table-thead > tr > th,
+.ant-table-thead > tr > td {
+  font-weight: 400 !important;
+}
+.ant-table-tbody > tr > td,
+.ant-table-tbody > tr > th {
+  font-weight: 400;
+}
+.ant-table .model-table__name,
+.ant-table .mcp-server-name,
+.model-table .mcp-server-name {
+  font-weight: 400;
 }
 
 .model-table__mono {
@@ -5477,6 +5495,22 @@ body.is-resizing-session-pane {
   min-width: 0;
 }
 
+.script-pkg-side__back {
+  display: inline-flex;
+  align-items: center;
+  margin: 0 0 6px;
+  padding: 0;
+  border: none;
+  background: none;
+  font-size: 12px;
+  color: var(--text-dim);
+  cursor: pointer;
+}
+
+.script-pkg-side__back:hover {
+  color: var(--accent);
+}
+
 .script-pkg-side__title {
   margin: 0;
   font-size: 15px;
@@ -5546,6 +5580,19 @@ body.is-resizing-session-pane {
   letter-spacing: 0.04em;
   text-transform: uppercase;
   color: var(--text-dim);
+}
+
+.script-pkg-contract-collapse {
+  margin: 0 0 4px;
+}
+
+.script-pkg-contract-collapse .ant-collapse-header {
+  padding: 4px 0 !important;
+  align-items: center !important;
+}
+
+.script-pkg-contract-collapse .ant-collapse-content-box {
+  padding: 0 0 8px !important;
 }
 
 .script-pkg-contract__list {

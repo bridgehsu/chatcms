@@ -99,26 +99,72 @@ pub fn classify(content: &str, scripts: &[&ChatAttachment]) -> ScriptAction {
     let has_exec = contains_any(&lower, EXECUTE_HINTS) || contains_any(rest_trim, EXECUTE_HINTS);
     let has_explain = contains_any(&lower, EXPLAIN_HINTS) || contains_any(rest_trim, EXPLAIN_HINTS);
 
+    // 明确只要介绍，且没有执行词 → 讲解
     if has_explain && !has_exec {
         return ScriptAction::Explain;
     }
     if has_exec {
         return ScriptAction::Execute;
     }
-    // 只 @、不带话 → 默认执行（填/发类缺文案时由 script_turn 再反问）
+    // 只 @、不带话 → 默认执行
     if rest_trim.is_empty() {
         return ScriptAction::Execute;
     }
-    // 去掉语气词后仍很短且无动词 → 问清楚
-    let compact: String = rest_trim
-        .chars()
-        .filter(|c| !c.is_whitespace() && !"，。！？、,.!?;；：:".contains(*c))
-        .collect();
+    // 极短含糊（「嗯」「这个」）→ 问清楚
+    let compact = compact_text(rest_trim);
     if compact.chars().count() <= 4 {
         return ScriptAction::Ask;
     }
-    // 有一段话但看不出要执行 → 问清楚（避免乱说误跑）
-    ScriptAction::Ask
+    // 前后有实质话术 → 视为要执行（后续由 script_turn 进 Agent Loop 处理旁白）
+    ScriptAction::Execute
+}
+
+/// 去掉 @脚本 与执行套话后，是否仍有实质旁白（需要 Agent Loop 继续处理）。
+///
+/// 例：`@脚本 帮我根据结果回复` → true；裸 `@脚本` / `@脚本 执行一下` → false。
+pub fn has_followup_aside(content: &str, scripts: &[&ChatAttachment]) -> bool {
+    if scripts.is_empty() {
+        return false;
+    }
+    let rest = strip_script_mentions(content, scripts);
+    let cleaned = strip_hint_phrases(rest.trim(), EXECUTE_HINTS);
+    // 纯填页标记正文算脚本 input，不算「还要模型做后续任务」
+    let cleaned = strip_marked_fill_bodies(&cleaned);
+    let cleaned = strip_hint_phrases(cleaned.trim(), FILL_HINTS);
+    compact_text(cleaned.trim()).chars().count() > 4
+}
+
+/// 旁白原文（去掉 @提及后的用户话），供 prompt 引用。
+pub fn followup_aside_text(content: &str, scripts: &[&ChatAttachment]) -> Option<String> {
+    let rest = strip_script_mentions(content, scripts);
+    let t = rest.trim();
+    if t.is_empty() {
+        return None;
+    }
+    Some(t.to_string())
+}
+
+fn compact_text(s: &str) -> String {
+    s.chars()
+        .filter(|c| !c.is_whitespace() && !"，。！？、,.!?;；：:".contains(*c))
+        .collect()
+}
+
+fn strip_marked_fill_bodies(text: &str) -> String {
+    let mut s = text.to_string();
+    for marker in ["下面：", "如下：", "正文：", "内容：", "文案："] {
+        if let Some(idx) = s.find(marker) {
+            // 去掉 marker 及其后正文，避免长填入文案被当成 follow-up
+            s = s[..idx].to_string();
+        }
+    }
+    if let Some(start) = s.find('「') {
+        if let Some(rel_end) = s[start..].find('」') {
+            let end = start + rel_end + '」'.len_utf8();
+            s = format!("{} {}", &s[..start], &s[end..]);
+        }
+    }
+    s
 }
 
 /// 写页脚本的 input：正文 / 「上面那段」/ 话里剩余文本。
@@ -303,13 +349,25 @@ mod tests {
     }
 
     #[test]
-    fn classify_ask_on_nonsense() {
+    fn classify_aside_means_execute() {
         let owned = script("BOSS打招呼", "JOB_BOSS_GREET");
         let s = [&owned];
         assert_eq!(
-            classify("@BOSS打招呼 今天天气真好", &s),
-            ScriptAction::Ask
+            classify("@BOSS打招呼 帮我获取对方最后一条消息并回复", &s),
+            ScriptAction::Execute
         );
+        assert_eq!(
+            classify("@BOSS打招呼 今天天气真好", &s),
+            ScriptAction::Execute
+        );
+    }
+
+    #[test]
+    fn classify_short_vague_asks() {
+        let owned = script("BOSS打招呼", "JOB_BOSS_GREET");
+        let s = [&owned];
+        assert_eq!(classify("@BOSS打招呼 嗯", &s), ScriptAction::Ask);
+        assert_eq!(classify("@BOSS打招呼 这个", &s), ScriptAction::Ask);
     }
 
     #[test]
@@ -318,6 +376,24 @@ mod tests {
         let s = [&owned];
         assert_eq!(classify("@BOSS打招呼", &s), ScriptAction::Execute);
         assert_eq!(classify("@BOSS打招呼   ", &s), ScriptAction::Execute);
+    }
+
+    #[test]
+    fn followup_aside_detects_user_task() {
+        let owned = script("BOSS打招呼", "JOB_BOSS_GREET");
+        let s = [&owned];
+        assert!(!has_followup_aside("@BOSS打招呼", &s));
+        assert!(!has_followup_aside("@BOSS打招呼 执行一下", &s));
+        assert!(has_followup_aside(
+            "@BOSS打招呼 帮我获取对方最后一条消息并回复",
+            &s
+        ));
+        let fill = script("打招呼填入", "JOB_BOSS_FILL");
+        let f = [&fill];
+        assert!(!has_followup_aside(
+            "@打招呼填入 填入下面：你好，我对这份工作很感兴趣谢谢",
+            &f
+        ));
     }
 
     #[test]

@@ -1,4 +1,4 @@
-//! @脚本 编排：分类 → 预执行 → 成功非空直出 / 失败或空再交 AI。
+//! @脚本 编排：分类 → 预执行 → 无旁白成功直出 / 有旁白或需解析进 Agent Loop。
 
 use serde_json::json;
 use tauri::{AppHandle, Emitter, State};
@@ -20,6 +20,8 @@ pub struct ScriptTurnPrep {
     pub prompt_extra: Option<String>,
     /// 若 Some，本轮不再进 Agent Loop，直接回复
     pub short_circuit: Option<String>,
+    /// 有旁白进 Loop 时：只用本轮 user + 刚跑出的 tool，避免历史旧 JD 污染
+    pub isolate_context: bool,
 }
 
 struct ScriptRunItem {
@@ -44,6 +46,7 @@ pub async fn prepare(
             action: ScriptAction::Ask,
             prompt_extra: None,
             short_circuit: None,
+            isolate_context: false,
         };
     }
 
@@ -58,6 +61,7 @@ pub async fn prepare(
                 false,
             ),
             short_circuit: Some(script_action::ask_message(&scripts)),
+            isolate_context: false,
         },
         ScriptAction::Explain => ScriptTurnPrep {
             action,
@@ -67,6 +71,7 @@ pub async fn prepare(
                 false,
             ),
             short_circuit: None,
+            isolate_context: false,
         },
         ScriptAction::Execute => {
             if !mode.use_tools() {
@@ -74,6 +79,7 @@ pub async fn prepare(
                     action,
                     prompt_extra: None,
                     short_circuit: Some(script_action::need_agent_mode_message(&scripts)),
+                    isolate_context: false,
                 };
             }
 
@@ -90,6 +96,7 @@ pub async fn prepare(
                         false,
                     ),
                     short_circuit: Some(script_action::need_write_input_message(&scripts)),
+                    isolate_context: false,
                 };
             }
 
@@ -158,7 +165,16 @@ pub async fn prepare(
                 });
             }
 
-            finish_execute(action, &scripts, &runs, input.is_some())
+            let with_aside = script_action::has_followup_aside(content, &scripts);
+            let aside_text = script_action::followup_aside_text(content, &scripts);
+            finish_execute(
+                action,
+                &scripts,
+                &runs,
+                input.is_some(),
+                with_aside,
+                aside_text.as_deref(),
+            )
         }
     }
 }
@@ -168,6 +184,8 @@ fn finish_execute(
     scripts: &[&ChatAttachment],
     runs: &[ScriptRunItem],
     had_input: bool,
+    with_aside: bool,
+    aside_text: Option<&str>,
 ) -> ScriptTurnPrep {
     let any_error = runs.iter().any(|r| r.is_error);
     let needs_llm = runs
@@ -178,8 +196,49 @@ fn finish_execute(
         .filter(|r| !r.is_error && is_useful_script_output(&r.content))
         .collect();
 
-    // 全部成功、有正文、且未要求 AI 解析 → 直出正文
-    if !any_error && !needs_llm && !useful.is_empty() && useful.len() == runs.len() {
+    // 失败：仍直出错误（避免模型按历史话题瞎编）；有旁白时在文末提示可改写需求后重试
+    if any_error {
+        let mut lines = vec!["脚本执行失败：".to_string()];
+        for r in runs {
+            if r.is_error {
+                lines.push(format!("- {}（`{}`）：{}", r.label, r.code, r.content.trim()));
+            } else if is_useful_script_output(&r.content) {
+                lines.push(format!("- {}（`{}`）：成功", r.label, r.code));
+            }
+        }
+        lines.push(String::new());
+        lines.push("请检查：".into());
+        lines.push("1. 浏览器扩展已加载且桥接 connected（127.0.0.1:17890）".into());
+        lines.push("2. 前景标签停在目标网页（如 BOSS 职位详情），不是扩展页".into());
+        lines.push("3. 扩展已重新加载到最新 dist 后重试 @脚本".into());
+        if with_aside {
+            lines.push(String::new());
+            lines.push("你还附带了后续需求；请先修好脚本/页面后再发一次，系统会先执行脚本再按你的话继续处理。".into());
+        }
+        let _ = had_input;
+        return ScriptTurnPrep {
+            action,
+            prompt_extra: None,
+            short_circuit: Some(lines.join("\n")),
+            isolate_context: false,
+        };
+    }
+
+    // 有旁白：预跑结果交给 Agent Loop，按用户原话继续（如「根据消息帮我回复」）
+    if with_aside {
+        return prep_agent_followup(
+            action,
+            scripts,
+            runs,
+            had_input,
+            aside_text,
+            needs_llm,
+            true,
+        );
+    }
+
+    // 无旁白：全部成功、有正文、且未要求 AI 解析 → 直出正文
+    if !needs_llm && !useful.is_empty() && useful.len() == runs.len() {
         let reply = if useful.len() == 1 {
             useful[0].content.clone()
         } else {
@@ -193,11 +252,12 @@ fn finish_execute(
             action,
             prompt_extra: None,
             short_circuit: Some(reply),
+            isolate_context: false,
         };
     }
 
-    // 全部成功但无正文：填表类可忽略；采集类多半是扩展没采到页 / 返回值被丢弃
-    if !any_error && !needs_llm {
+    // 无旁白：全部成功但无正文
+    if !needs_llm {
         let reply = if runs.len() == 1 {
             let label = &runs[0].label;
             let code = &runs[0].code;
@@ -227,36 +287,28 @@ fn finish_execute(
             action,
             prompt_extra: None,
             short_circuit: Some(reply),
+            isolate_context: false,
         };
     }
 
-    // 失败（含扩展超时）：直接直出错误，禁止会话模型按历史话题（如开场白）瞎编
-    if any_error {
-        let mut lines = vec!["脚本执行失败：".to_string()];
-        for r in runs {
-            if r.is_error {
-                lines.push(format!("- {}（`{}`）：{}", r.label, r.code, r.content.trim()));
-            } else if is_useful_script_output(&r.content) {
-                lines.push(format!("- {}（`{}`）：成功", r.label, r.code));
-            }
-        }
-        lines.push(String::new());
-        lines.push("请检查：".into());
-        lines.push("1. 浏览器扩展已加载且桥接 connected（127.0.0.1:17890）".into());
-        lines.push("2. 前景标签停在目标网页（如 BOSS 职位详情），不是扩展页".into());
-        lines.push("3. 扩展已重新加载到最新 dist 后重试 @脚本".into());
-        let _ = had_input;
-        return ScriptTurnPrep {
-            action,
-            prompt_extra: None,
-            short_circuit: Some(lines.join("\n")),
-        };
-    }
+    // 旧脚本【需要AI解析】且无旁白：仍交会话模型整理（隔离上下文，避免串岗）
+    prep_agent_followup(action, scripts, runs, had_input, None, true, true)
+}
 
-    // 仅兼容旧脚本仍带【需要AI解析】时交给会话模型
+fn prep_agent_followup(
+    action: ScriptAction,
+    scripts: &[&ChatAttachment],
+    runs: &[ScriptRunItem],
+    had_input: bool,
+    aside_text: Option<&str>,
+    needs_llm_marker: bool,
+    isolate_context: bool,
+) -> ScriptTurnPrep {
     let mut result_blocks: Vec<String> = Vec::new();
     for r in runs {
-        let status = if is_useful_script_output(&r.content) {
+        let status = if r.is_error {
+            "失败"
+        } else if is_useful_script_output(&r.content) {
             "成功"
         } else {
             "成功但无正文"
@@ -270,8 +322,25 @@ fn finish_execute(
     let mut extra = attachments::format_script_action_for_prompt("execute", scripts, true)
         .unwrap_or_default();
     extra.push_str(
-        "\n\n<script_run_result> still contains marker 需要AI解析. Follow 【AI任务】, organize in Chinese, write 未找到 for missing fields. Do NOT call run_page_script again. Do NOT invent greetings or unrelated content.\n",
+        "\n\nIMPORTANT: Only use the CURRENT <script_run_result> below. Ignore any earlier job posts, JD text, or tool outputs from previous turns in this chat — the user may have switched pages. Do not mix companies/roles from memory.\n",
     );
+    if needs_llm_marker {
+        extra.push_str(
+            "\n<script_run_result> may contain marker 需要AI解析. Follow 【AI任务】 if present, organize in Chinese, write 未找到 for missing fields.\n",
+        );
+    }
+    if let Some(aside) = aside_text.map(str::trim).filter(|s| !s.is_empty()) {
+        extra.push_str(
+            "\nThe user also wrote a follow-up request after @script. The page script ALREADY ran; Do NOT call run_page_script again. Use ONLY <script_run_result> plus <user_followup>. Fulfill the request in Chinese. Do NOT invent page content missing from the result. Do NOT reuse details from older messages.\n",
+        );
+        extra.push_str("\n<user_followup>\n");
+        extra.push_str(aside);
+        extra.push_str("\n</user_followup>\n");
+    } else {
+        extra.push_str(
+            "\nDo NOT call run_page_script again. Use ONLY <script_run_result> to answer. Do NOT invent greetings or unrelated content.\n",
+        );
+    }
     extra.push_str("\n<script_run_result>\n");
     extra.push_str(&result_blocks.join("\n\n"));
     extra.push_str("\n</script_run_result>");
@@ -283,6 +352,7 @@ fn finish_execute(
         action,
         prompt_extra: Some(extra),
         short_circuit: None,
+        isolate_context,
     }
 }
 

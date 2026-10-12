@@ -12,5 +12,7 @@ mod task_turn;
 
 pub use agent_loop::run_agent_loop;
 pub use profile::resolve_profile;
-pub use prompt::{build_api_messages, build_system_prompt};
+pub use prompt::{
+    build_api_messages, build_isolated_script_followup_messages, build_system_prompt,
+};
 pub use run::run;

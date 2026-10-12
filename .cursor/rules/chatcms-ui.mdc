@@ -22,13 +22,15 @@ src/
 │   ├── nav.ts              # 一级 + 分组二级（智能配置 / 系统设置）
 │   └── components/         # Sidebar、Topbar、ThemeToggle
 ├── views/<页>/             # 页面入口（路由一级页）
-│   ├── index.tsx           # 页面组装
+│   ├── index.tsx           # 列表 / 入口组装
+│   ├── pages/              # 同模块子路由页（如 scripts/pages/EditPage.tsx）
 │   ├── components/         # 仅本页私有组件
 │   └── hooks/              # 仅本页逻辑（可选）
 ├── components/             # 跨页全局组件
-│   ├── PlaceholderPage.tsx
+│   ├── ScriptCodeEditor/   # 脚本编辑器等
 │   └── icons/              # 一图标一文件 + index.ts 导出 IconXxx
 ├── hooks/                  # 跨页 hooks（如 useTauri.ts）
+├── utils/                  # 跨页纯函数（格式化、契约、校验等）
 ├── styles/
 │   └── tokens.css          # 唯一色板 / 间距 / 字号（改视觉优先只动这里）
 ├── stores/                 # Zustand；不负责「切哪一页」
@@ -57,12 +59,16 @@ src/
 3. 图标 → `components/icons/Xxx.tsx` + `icons/index.ts` 导出 `IconXxx`
 4. 主壳侧栏 / 顶栏 / 壳级弹窗 → `layout/components/`
 
+**面向组件编程（强制）**：页面只做编排（状态 / invoke / 确认），独立 UI 区块拆到 `components/`；细则见 skill `.cursor/skills/frontend-components/SKILL.md`。
+
 ```text
 ✅ import { IconSettings } from '@/components/icons'
 ✅ import { ChatWindow } from './components/ChatWindow'
+✅ pages/EditPage.tsx 组合 SideHeader + MetaForm + EditorPane
 ❌ 页面私有组件丢进 src/components/（icons 除外）
 ❌ 业务里新增长段内联 SVG（进度环等控件例外）
 ❌ 在 App.tsx 里堆大段页面 UI（壳只组合 layout + views）
+❌ 巨型 Page 内联侧栏 + 表单 + 编辑器整段 JSX
 ```
 
 ## Tauri 调用（强制）

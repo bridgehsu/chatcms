@@ -16,6 +16,11 @@ import { useChatStore } from "@/stores/useChatStore";
 import { MapSearch } from "@/views/map/components/MapSearch";
 import { useBusinessMap } from "@/views/map/hooks/useBusinessMap";
 import { AgentPicker } from "@/views/chat/components/AgentPicker";
+import {
+  SCRIPT_PKG_SAVE_EVENT,
+  SCRIPT_PKG_TOPBAR_REQUEST,
+  SCRIPT_PKG_TOPBAR_STATE,
+} from "@/utils/scriptPkgTopbar";
 
 const MapActions = () => {
   const { favorites, sections } = useBusinessMap();
@@ -251,10 +256,10 @@ const ScriptPackageEditActions = () => {
         dirty: !!(detail.dirty ?? detail.dirtyFile),
       });
     };
-    window.addEventListener("script-pkg:topbar-state", onState);
-    window.dispatchEvent(new CustomEvent("script-pkg:topbar-request"));
+    window.addEventListener(SCRIPT_PKG_TOPBAR_STATE, onState);
+    window.dispatchEvent(new CustomEvent(SCRIPT_PKG_TOPBAR_REQUEST));
     return () =>
-      window.removeEventListener("script-pkg:topbar-state", onState);
+      window.removeEventListener(SCRIPT_PKG_TOPBAR_STATE, onState);
   }, []);
 
   return (
@@ -263,7 +268,7 @@ const ScriptPackageEditActions = () => {
       className="topbar-action-btn topbar-action-btn--primary"
       disabled={!!state.busy}
       onClick={() =>
-        window.dispatchEvent(new CustomEvent("script-pkg:save"))
+        window.dispatchEvent(new CustomEvent(SCRIPT_PKG_SAVE_EVENT))
       }
     >
       <IconSave />
@@ -500,7 +505,7 @@ export const Topbar = () => {
   const isImageGenerate = pathname === "/images/generate";
   const isVideos = pathname === "/videos";
   const isVideoStudio = pathname === "/videos/studio";
-  const isScriptPkgEdit = /^\/media-platforms\/[^/]+\/edit$/.test(pathname);
+  const isScriptPkgEdit = /^\/scripts\/[^/]+\/edit$/.test(pathname);
   const isCrawlerConfig = /^\/crawler\/[^/]+$/.test(pathname);
   const isPermissions = pathname === "/settings/permissions";
   const isGeneral = pathname === "/settings/general";

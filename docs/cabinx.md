@@ -416,4 +416,4 @@ editor: { name: 'kind', label: '协议', type: 'select', order: 2 },
 | 技能包 | `src/views/skills/index.tsx` | asyncOptions、switch 字段 |
 | 模型配置 | `src/views/models/index.tsx` | tier 联动、InputNumber、hide 按模式显示 |
 | 账户管理 | `src/views/accounts/index.tsx` | Vault 加密、自定义 headerActions |
-| 媒体平台 | `src/views/media-platforms/index.tsx` | 嵌套字段、分组显示 |
+| 插件脚本 | `src/views/scripts/`（列表 + `pages/EditPage`） | 嵌套字段、分组显示 |

@@ -30,7 +30,8 @@ chatcms/
 │   ├── media/           # 渠道脚本种子（include_str! → 首次写入 data_root/scripts/<CODE>/）
 │   │   ├── boss-greet-collect.js
 │   │   ├── boss-greet-fill.js
-│   │   └── boss-job-jd-parse.js   # 职位详情采集 → AI 整理 JD
+│   │   ├── boss-job-jd-parse.js       # 职位详情采集 → AI 整理 JD
+│   │   └── boss-chat-last-peer.js     # 沟通页对方最后一条消息
 │   └── skills/          # 内置 Skill .md（seed.rs 编译期 include_str! 加载）
 │       ├── content-publish.md
 │       ├── image-brief.md
@@ -46,7 +47,7 @@ chatcms/
 ├── resume/              # 简历用项目经历文稿（非运行时）
 ├── .github/workflows/   # CI（含 docs.yml → GitHub Pages）
 ├── .cursor/rules/       # Cursor rules（含本文件）
-├── .cursor/skills/      # 项目 skills
+├── .cursor/skills/      # 项目 skills（含 frontend-components、update-project-structure）
 ├── package.json         # 前端 + 文档站依赖；pnpm tauri / docs:* / package*
 └── prompt.md            # 开发进度备忘（非运行时）
 ```
@@ -78,13 +79,15 @@ src/
 │   ├── intents/            # 意图规则 · 关键词/权重/启用（软路由配置）
 │   ├── permissions/        # 权限模式面板组件（路由在 settings）
 │   ├── settings/           # 全局配置 / 权限 / 意图评测 / 运行观测（审计+会话链路）/ 渠道；知识库页文件亦在此（导航在智能配置）
-│   ├── media-platforms/    # 插件脚本（渠道中心）· 列表 + 多文件编辑；pageScriptContract 薄契约/模板
+│   ├── scripts/            # 插件脚本：index 列表；pages/EditPage 编排；components/{SideHeader,MetaForm,FilePanel,EditorPane,…}
 │   ├── crawler/            # 采集 Worker 页已从导航下线（旧路由重定向到账号管理）
 │   ├── accounts/           # 账号管理（渠道中心 · 本地密码本）
 │   ├── nav/                # 导航书签
 │   └── publish/            # 发布到浏览器插件（自动填表桥接弹窗）
 ├── components/
 │   ├── CabinX/             # 通用业务组件库
+│   ├── ScriptCodeEditor/   # 插件/渠道脚本 CodeMirror 编辑器
+│   ├── NotesClip.tsx       # 备注截断 + Tooltip
 │   ├── Title/              # 页面标题组件
 │   ├── FormSec.tsx         # 表单分区标题（色条 + hint）
 │   ├── Select.tsx
@@ -95,7 +98,10 @@ src/
 ├── utils/
 │   ├── time.ts             # 时间戳格式化
 │   ├── agentSkills.ts      # 代理 skills ↔ SkillsConfig 编解码
-│   └── permissionDomains.ts # 权限域目录 / 策略文案 / 默认域策略
+│   ├── permissionDomains.ts # 权限域目录 / 策略文案 / 默认域策略
+│   ├── scriptCode.ts       # 脚本编码规范化 / 平台选项归并
+│   ├── pageScript.ts       # 渠道脚本契约 / 模板 / lint
+│   └── scriptPkgTopbar.ts  # 脚本编辑页 ↔ Topbar 事件
 ├── styles/
 │   ├── tokens.css
 │   ├── global.css

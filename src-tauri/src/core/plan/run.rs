@@ -99,6 +99,11 @@ pub async fn run(ctx: &mut TurnContext) -> Result<()> {
         .unwrap()
         .insert(sid.clone(), abort_tx);
 
+    let isolate_script_followup = script_prep
+        .as_ref()
+        .map(|p| p.isolate_context)
+        .unwrap_or(false);
+
     let result = {
         let trace = ctx
             .trace
@@ -115,6 +120,7 @@ pub async fn run(ctx: &mut TurnContext) -> Result<()> {
             workspace_dir.as_deref(),
             abort_rx,
             trace,
+            isolate_script_followup,
         )
         .await
     };

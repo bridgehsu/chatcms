@@ -31,6 +31,9 @@ pub struct ScriptPackage {
     pub id: String,
     pub code: String,
     pub name: String,
+    /// 所属平台（展示用，如「BOSS直聘」）
+    #[serde(default)]
+    pub platform: String,
     pub enabled: bool,
     pub entry_path: String,
     /// 兼容字段：有入口文件则为 1，否则 0
@@ -203,6 +206,41 @@ fn remove_package_dir(app: &AppHandle, code: &str) {
     }
 }
 
+/// 内置种子编码：用户删除后写入 dismissed，避免启动时再次插入。
+const BUILTIN_SEED_CODES: &[&str] = &[
+    "JOB_BOSS_GREET",
+    "JOB_BOSS_JD_PARSE",
+    "JOB_BOSS_CHAT_LAST",
+];
+
+fn dismissed_seeds_path(app: &AppHandle) -> PathBuf {
+    scripts_root(app).join(".dismissed-seeds.json")
+}
+
+fn load_dismissed_seeds(app: &AppHandle) -> Vec<String> {
+    let path = dismissed_seeds_path(app);
+    let Ok(raw) = fs::read_to_string(&path) else {
+        return Vec::new();
+    };
+    serde_json::from_str::<Vec<String>>(&raw).unwrap_or_default()
+}
+
+fn dismiss_builtin_seed(app: &AppHandle, code: &str) {
+    if !BUILTIN_SEED_CODES.contains(&code) {
+        return;
+    }
+    let mut list = load_dismissed_seeds(app);
+    if list.iter().any(|c| c == code) {
+        return;
+    }
+    list.push(code.to_string());
+    let root = scripts_root(app);
+    let _ = fs::create_dir_all(&root);
+    if let Ok(raw) = serde_json::to_string_pretty(&list) {
+        let _ = fs::write(dismissed_seeds_path(app), raw);
+    }
+}
+
 fn map_pkg(
     r: sqlx::sqlite::SqliteRow,
     files: &[ScriptFile],
@@ -213,10 +251,12 @@ fn map_pkg(
     let has_entry = files
         .iter()
         .any(|f| f.path == entry && !f.draft_content.trim().is_empty());
+    let platform: String = r.try_get("platform").unwrap_or_default();
     ScriptPackage {
         id: r.get("id"),
         code: r.get("code"),
         name: r.get("name"),
+        platform,
         enabled: enabled != 0,
         entry_path: entry,
         published_version: if has_entry { 1 } else { 0 },
@@ -231,7 +271,7 @@ fn map_pkg(
 
 async fn load_pkg_row(app: &AppHandle, id: &str) -> Result<sqlx::sqlite::SqliteRow, String> {
     sqlx::query(
-        "SELECT id, code, name, enabled, entry_path, published_version, notes, updated
+        "SELECT id, code, name, platform, enabled, entry_path, published_version, notes, updated
          FROM script_pkg WHERE id = ?",
     )
     .bind(id)
@@ -272,7 +312,7 @@ pub async fn list_packages_page_async(
     let q = query.unwrap_or_default().trim().to_string();
     let rows = if q.is_empty() {
         sqlx::query(
-            "SELECT id, code, name, enabled, entry_path, published_version, notes, updated
+            "SELECT id, code, name, platform, enabled, entry_path, published_version, notes, updated
              FROM script_pkg ORDER BY updated DESC",
         )
         .fetch_all(&p)
@@ -281,11 +321,12 @@ pub async fn list_packages_page_async(
     } else {
         let like = format!("%{q}%");
         sqlx::query(
-            "SELECT id, code, name, enabled, entry_path, published_version, notes, updated
+            "SELECT id, code, name, platform, enabled, entry_path, published_version, notes, updated
              FROM script_pkg
-             WHERE name LIKE ? OR code LIKE ? OR notes LIKE ?
+             WHERE name LIKE ? OR code LIKE ? OR notes LIKE ? OR platform LIKE ?
              ORDER BY updated DESC",
         )
+        .bind(&like)
         .bind(&like)
         .bind(&like)
         .bind(&like)
@@ -337,6 +378,7 @@ pub async fn create_package_async(
     app: &AppHandle,
     code: String,
     name: String,
+    platform: String,
     notes: String,
 ) -> Result<ScriptPackageDetail, String> {
     let code = normalize_code(&code)?;
@@ -344,6 +386,7 @@ pub async fn create_package_async(
     if name.is_empty() {
         return Err("名称不能为空".into());
     }
+    let platform = platform.trim().to_string();
     let p = pool(app);
     let exists: Option<(i64,)> = sqlx::query_as("SELECT 1 FROM script_pkg WHERE code = ?")
         .bind(&code)
@@ -357,12 +400,13 @@ pub async fn create_package_async(
     let ts = now_ms();
     let entry = "main.js";
     sqlx::query(
-        "INSERT INTO script_pkg (id, code, name, enabled, entry_path, published_version, notes, updated)
-         VALUES (?, ?, ?, 1, ?, 1, ?, ?)",
+        "INSERT INTO script_pkg (id, code, name, platform, enabled, entry_path, published_version, notes, updated)
+         VALUES (?, ?, ?, ?, 1, ?, 1, ?, ?)",
     )
     .bind(&id)
     .bind(&code)
     .bind(&name)
+    .bind(&platform)
     .bind(entry)
     .bind(notes.trim())
     .bind(ts)
@@ -380,9 +424,10 @@ pub fn create_package(
     app: &AppHandle,
     code: String,
     name: String,
+    platform: String,
     notes: String,
 ) -> Result<ScriptPackageDetail, String> {
-    block_on(create_package_async(app, code, name, notes))
+    block_on(create_package_async(app, code, name, platform, notes))
 }
 
 pub async fn update_package_meta_async(
@@ -390,6 +435,7 @@ pub async fn update_package_meta_async(
     id: String,
     name: String,
     code: String,
+    platform: String,
     enabled: bool,
     entry_path: String,
     notes: String,
@@ -398,6 +444,7 @@ pub async fn update_package_meta_async(
     if name.is_empty() {
         return Err("名称不能为空".into());
     }
+    let platform = platform.trim().to_string();
     let new_code = normalize_code(&code)?;
     let entry_path = normalize_js_path(&entry_path)?;
     let old_code = code_for_id(app, &id).await?;
@@ -431,10 +478,11 @@ pub async fn update_package_meta_async(
 
     let ts = now_ms();
     let n = sqlx::query(
-        "UPDATE script_pkg SET name = ?, code = ?, enabled = ?, entry_path = ?, notes = ?, updated = ? WHERE id = ?",
+        "UPDATE script_pkg SET name = ?, code = ?, platform = ?, enabled = ?, entry_path = ?, notes = ?, updated = ? WHERE id = ?",
     )
     .bind(&name)
     .bind(&new_code)
+    .bind(&platform)
     .bind(if enabled { 1i64 } else { 0i64 })
     .bind(&entry_path)
     .bind(notes.trim())
@@ -455,12 +503,13 @@ pub fn update_package_meta(
     id: String,
     name: String,
     code: String,
+    platform: String,
     enabled: bool,
     entry_path: String,
     notes: String,
 ) -> Result<ScriptPackageDetail, String> {
     block_on(update_package_meta_async(
-        app, id, name, code, enabled, entry_path, notes,
+        app, id, name, code, platform, enabled, entry_path, notes,
     ))
 }
 
@@ -589,6 +638,7 @@ pub async fn remove_package_async(app: &AppHandle, id: String) -> Result<(), Str
         return Err("脚本不存在".into());
     }
     remove_package_dir(app, &code);
+    dismiss_builtin_seed(app, &code);
     Ok(())
 }
 
@@ -839,11 +889,12 @@ pub async fn migrate_from_platforms_async(app: &AppHandle) {
         };
         let entry = if has_col { "collect.js" } else { "main.js" };
         if sqlx::query(
-            "INSERT INTO script_pkg (id, code, name, enabled, entry_path, published_version, notes, updated)
-             VALUES (?, ?, ?, ?, ?, 1, ?, ?)",
+            "INSERT INTO script_pkg (id, code, name, platform, enabled, entry_path, published_version, notes, updated)
+             VALUES (?, ?, ?, ?, ?, ?, 1, ?, ?)",
         )
         .bind(&plat.id)
         .bind(&code)
+        .bind(&plat.name)
         .bind(&plat.name)
         .bind(if plat.enabled { 1i64 } else { 0i64 })
         .bind(entry)
@@ -887,6 +938,7 @@ pub async fn ensure_boss_package_async(app: &AppHandle) {
         app,
         "JOB_BOSS_GREET",
         "BOSS直聘·打招呼",
+        "BOSS直聘",
         "采集 BOSS 沟通/JD 上下文",
         include_str!("../../../scripts/media/boss-greet-collect.js"),
     )
@@ -895,8 +947,18 @@ pub async fn ensure_boss_package_async(app: &AppHandle) {
         app,
         "JOB_BOSS_JD_PARSE",
         "BOSS直聘·JD解析",
+        "BOSS直聘",
         "采集职位详情页正文，交 AI 整理 JD",
         include_str!("../../../scripts/media/boss-job-jd-parse.js"),
+    )
+    .await;
+    ensure_script_pkg_seed(
+        app,
+        "JOB_BOSS_CHAT_LAST",
+        "BOSS直聘·对方最后一条消息",
+        "BOSS直聘",
+        "沟通页采集对方最近一条聊天文案",
+        include_str!("../../../scripts/media/boss-chat-last-peer.js"),
     )
     .await;
 }
@@ -905,48 +967,65 @@ async fn ensure_script_pkg_seed(
     app: &AppHandle,
     code: &str,
     name: &str,
+    platform: &str,
     notes: &str,
     main_js: &str,
 ) {
     let p = pool(app);
-    let row = sqlx::query("SELECT id FROM script_pkg WHERE code = ?")
+    let row = sqlx::query("SELECT id, platform FROM script_pkg WHERE code = ?")
         .bind(code)
         .fetch_optional(&p)
         .await
         .ok()
         .flatten();
-    let id = if let Some(r) = row {
+    if let Some(r) = row {
         let id: String = r.get("id");
-        id
-    } else {
-        let id = Uuid::new_v4().to_string();
-        let ts = now_ms();
-        if sqlx::query(
-            "INSERT INTO script_pkg (id, code, name, enabled, entry_path, published_version, notes, updated)
-             VALUES (?, ?, ?, 1, 'main.js', 1, ?, ?)",
-        )
-        .bind(&id)
-        .bind(code)
-        .bind(name)
-        .bind(notes)
-        .bind(ts)
-        .execute(&p)
-        .await
-        .is_err()
-        {
-            return;
+        // 已存在：只同步入口脚本与空平台，不覆盖用户改过的名称/备注
+        let _ = write_js_file(app, code, "main.js", main_js);
+        let existing_platform: String = r.try_get("platform").unwrap_or_default();
+        if existing_platform.trim().is_empty() && !platform.is_empty() {
+            let _ = sqlx::query(
+                "UPDATE script_pkg SET platform = ?, entry_path = 'main.js', published_version = CASE WHEN published_version < 1 THEN 1 ELSE published_version END, updated = ? WHERE id = ?",
+            )
+            .bind(platform)
+            .bind(now_ms())
+            .bind(&id)
+            .execute(&p)
+            .await;
+        } else {
+            let _ = sqlx::query(
+                "UPDATE script_pkg SET entry_path = 'main.js', published_version = CASE WHEN published_version < 1 THEN 1 ELSE published_version END, updated = ? WHERE id = ?",
+            )
+            .bind(now_ms())
+            .bind(&id)
+            .execute(&p)
+            .await;
         }
-        id
-    };
-    // 内置种子：始终覆盖 main.js，保证仓库脚本更新能落到本机包
-    let _ = write_js_file(app, code, "main.js", main_js);
-    let _ = sqlx::query(
-        "UPDATE script_pkg SET entry_path = 'main.js', name = ?, notes = ?, published_version = CASE WHEN published_version < 1 THEN 1 ELSE published_version END, updated = ? WHERE id = ?",
+        return;
+    }
+
+    if load_dismissed_seeds(app).iter().any(|c| c == code) {
+        // 用户曾删除该内置包，不再自动重建
+        return;
+    }
+
+    let id = Uuid::new_v4().to_string();
+    let ts = now_ms();
+    if sqlx::query(
+        "INSERT INTO script_pkg (id, code, name, platform, enabled, entry_path, published_version, notes, updated)
+         VALUES (?, ?, ?, ?, 1, 'main.js', 1, ?, ?)",
     )
-    .bind(name)
-    .bind(notes)
-    .bind(now_ms())
     .bind(&id)
+    .bind(code)
+    .bind(name)
+    .bind(platform)
+    .bind(notes)
+    .bind(ts)
     .execute(&p)
-    .await;
+    .await
+    .is_err()
+    {
+        return;
+    }
+    let _ = write_js_file(app, code, "main.js", main_js);
 }
