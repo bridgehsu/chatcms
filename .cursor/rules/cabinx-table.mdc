@@ -22,26 +22,30 @@ alwaysApply: false
 ## 最小用法
 
 ```tsx
+import { slicePage } from '@/utils/paging'
+
 const api = useMemo(() => ({
   paging: async (params: { pageNum?: number; pageSize?: number }) => {
     void refreshKey; // 刷新时 bump key 触发重拉
     const list = await invoke<Item[]>('xxx_list');
-    // 可前端切片，或后端分页后原样返回
-    return { list, total: list.length, pageNum: 1, pageSize: Math.max(list.length, 10) };
+    // 前端切片用 slicePage；或后端分页后原样返回。默认每页 20
+    return slicePage(list, params);
   },
   // 需要时再补：add / edit / del
 }), [refreshKey]);
 
 const columns: CabinXColumn<Item>[] = [/* dataIndex + render */];
 
-<CabinX
-  api={api}
-  columns={columns}
-  pageTitle="页面名"       // 与侧栏 / titleForPath 一致
-  rowKey="id"
-  headerActions={null}     // 无新增时显式 null；有则传按钮或留 undefined 用默认「新增」
-  showActionColumn={false} // 只读列表关操作列；可编辑页用 actionColumnRender
-/>
+<div className="page">
+  <CabinX
+    api={api}
+    columns={columns}
+    pageTitle="页面名"       // 与侧栏 / titleForPath 一致
+    rowKey="id"
+    headerActions={null}     // 无新增时显式 null；有则传按钮或留 undefined 用默认「新增」
+    showActionColumn={false} // 只读列表关操作列；可编辑页用 actionColumnRender
+  />
+</div>
 ```
 
 ## 与 PageShell / Topbar
@@ -55,6 +59,9 @@ const columns: CabinXColumn<Item>[] = [/* dataIndex + render */];
 ## 列与操作
 
 - 列类型：`CabinXColumn<T>`；筛选 / 表单字段挂在列的 `search` / `editor`
+- **默认每页 20 条**：CabinX 内置；前端列表用 `@/utils/paging` 的 `slicePage`
+- **顶栏固定**：列表外包 `className="page"`（不要 `page-scroll`）；CabinX 顶栏固定，表格区内部滚动。`PageShell` 页同理（壳顶栏固定、body 滚）
+- **单元格纯文本超过 30 字**：CabinX 统一截断为 `前30字…`，悬停 Tooltip 看全文（自定义 `render` 若返回 React 节点则不截断）
 - 行操作优先 `actionColumnRender` + `ActionOverflow`，不要在单元格里堆多个裸按钮
 - 刷新列表：`setRefreshKey(k => k + 1)`，并让 `api` 的 `useMemo` 依赖 `refreshKey`
 

@@ -7,6 +7,7 @@ import type { PlatformAccount, VaultStatus } from '@/types';
 import CabinX, { type CabinXColumn } from '@/components/CabinX';
 import { IconPlus } from '@/components/icons';
 import { formatTime } from '@/utils/time';
+import { slicePage } from '@/utils/paging';
 import { AccountModal } from './components/AccountModal';
 import { RevealSecretsModal } from './components/RevealSecretsModal';
 import { VaultPasswordModal } from './components/VaultPasswordModal';
@@ -50,7 +51,7 @@ export const AccountsPage = () => {
                         .includes(q),
                 );
             }
-            return { list, total: list.length, pageNum: 1, pageSize: Math.max(list.length, 10) };
+            return slicePage(list, params);
         },
     }), [refreshKey]);
 
@@ -215,7 +216,7 @@ export const AccountsPage = () => {
     ];
 
     return (
-        <div className="page page-scroll">
+        <div className="page">
             {vault.configured && (
                 <div className="account-vault-bar">
                     {vault.unlocked ? (

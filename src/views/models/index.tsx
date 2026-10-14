@@ -3,6 +3,7 @@ import { App as AntdApp, Button, Form, Input, InputNumber, Select, Switch, Tag }
 import { CopyOutlined } from '@ant-design/icons';
 import { invoke } from '@/hooks/useTauri';
 import CabinX, { type CabinXColumn } from '@/components/CabinX';
+import { slicePage } from '@/utils/paging';
 import { readActiveProfileId } from '@/views/chat/components/ModelPicker';
 
 const LOCAL_BASE_URL = 'http://localhost:11434';
@@ -258,7 +259,7 @@ export const ModelsPage = () => {
                 if (a.tier !== b.tier) return a.tier === 'cloud' ? -1 : 1;
                 return b.weight - a.weight;
             });
-            return { list, total: list.length, pageNum: 1, pageSize: Math.max(list.length, 10) };
+            return slicePage(list, params);
         },
         add:  async (data: any) => {
             try {
@@ -971,7 +972,7 @@ export const ModelsPage = () => {
     ];
 
     return (
-        <div className="page page-scroll">
+        <div className="page">
             <CabinX
                 api={api}
                 columns={columns}

@@ -45,8 +45,11 @@ pub async fn video_update(
     id: String,
     title: String,
     remark: String,
+    tags: Option<Vec<String>>,
 ) -> Result<GeneratedVideo, String> {
-    super::update(&app, id, title, remark).await.map_err(|e| e.to_string())
+    super::update(&app, id, title, remark, tags)
+        .await
+        .map_err(|e| e.to_string())
 }
 
 #[allow(dead_code)]

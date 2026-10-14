@@ -7,6 +7,7 @@ import type { CrawlerTask } from "@/types";
 import CabinX, { ActionOverflow, type CabinXColumn } from "@/components/CabinX";
 import { IconPlus } from "@/components/icons";
 import { formatTime } from "@/utils/time";
+import { slicePage } from "@/utils/paging";
 
 const PLATFORM_LABEL: Record<string, string> = {
   xhs: "小红书",
@@ -38,12 +39,7 @@ export const CrawlerPage = () => {
             [t.name, t.description, t.keywords, t.platform].join(" ").toLowerCase().includes(q),
           );
         }
-        return {
-          list,
-          total: list.length,
-          pageNum: 1,
-          pageSize: Math.max(list.length, 10),
-        };
+        return slicePage(list, params);
       },
       del: async (id: string | number) =>
         invoke("crawler_task_remove", { id: String(id) }),
@@ -108,7 +104,7 @@ export const CrawlerPage = () => {
   ];
 
   return (
-    <div className="page page-scroll">
+    <div className="page">
       <CabinX
         api={api}
         columns={columns}

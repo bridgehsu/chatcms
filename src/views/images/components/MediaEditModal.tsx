@@ -1,18 +1,21 @@
 import { useEffect, useState } from "react";
+import { TagSelect } from "@/components/TagSelect";
 
 type Props = {
   title: string;
   note: string;
+  tags?: string[];
   busy?: boolean;
   error?: string;
   onClose: () => void;
-  onSave: (title: string, note: string) => Promise<void>;
+  onSave: (title: string, note: string, tags: string[]) => Promise<void>;
 };
 
-/** 修改素材名称与备注 */
+/** 修改素材名称、备注与标签 */
 export const MediaEditModal = ({
   title: initialTitle,
   note: initialNote,
+  tags: initialTags = [],
   busy = false,
   error = "",
   onClose,
@@ -20,14 +23,16 @@ export const MediaEditModal = ({
 }: Props) => {
   const [title, setTitle] = useState(initialTitle);
   const [note, setNote] = useState(initialNote);
+  const [tags, setTags] = useState<string[]>(initialTags);
   const [saving, setSaving] = useState(false);
   const [localError, setLocalError] = useState("");
 
   useEffect(() => {
     setTitle(initialTitle);
     setNote(initialNote);
+    setTags(initialTags);
     setLocalError("");
-  }, [initialTitle, initialNote]);
+  }, [initialTitle, initialNote, initialTags]);
 
   const submit = async () => {
     const t = title.trim();
@@ -35,7 +40,7 @@ export const MediaEditModal = ({
     setSaving(true);
     setLocalError("");
     try {
-      await onSave(t, note);
+      await onSave(t, note, tags);
       onClose();
     } catch (e) {
       setLocalError(String(e));
@@ -93,6 +98,13 @@ export const MediaEditModal = ({
             maxLength={500}
             placeholder="可选，补充说明用途、来源等"
             disabled={saving}
+          />
+          <label className="media-edit-modal__label">标签</label>
+          <TagSelect
+            value={tags}
+            onChange={setTags}
+            disabled={saving}
+            placeholder="选择或输入标签"
           />
           {err ? <div className="media-edit-modal__error">{err}</div> : null}
         </div>

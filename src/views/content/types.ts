@@ -14,6 +14,8 @@ export type AiNote = {
   sourceMessageId?: string | null;
   /** 桥接知识库条目 id（Agent 可检索） */
   knowledgeId?: string | null;
+  /** 标签名（与标签管理共用） */
+  tags?: string[];
   updatedAt: number;
   createdAt: number;
 };

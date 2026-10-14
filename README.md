@@ -24,6 +24,7 @@
 
 <br />
 
+<!-- github-trim:start -->
 <p align="center">
   <img
     src="docs/public/hero-app.png"
@@ -31,6 +32,7 @@
     width="920"
   />
 </p>
+<!-- github-trim:end -->
 
 ---
 
@@ -46,6 +48,7 @@ ChatCMS 把种草生产装回一张**本机桌面**：从灵感到发布走同�
 | **发布** | 浏览器插件填表、发布桥接、账号保险柜 |
 | **运营** | 调度中心、意图规则、权限与会话观测 |
 
+<!-- github-trim:start -->
 <p align="center">
   <img src="docs/public/platforms/xiaohongshu.svg" alt="小红书" height="28" />
   &nbsp;&nbsp;
@@ -65,6 +68,7 @@ ChatCMS 把种草生产装回一张**本机桌面**：从灵感到发布走同�
 </p>
 
 <p align="center"><sub>覆盖图文 / 短视频 / 长文等常见创作者平台（更多见文档站）</sub></p>
+<!-- github-trim:end -->
 
 ---
 
@@ -72,8 +76,8 @@ ChatCMS 把种草生产装回一张**本机桌面**：从灵感到发布走同�
 
 | 区域 | 能力 |
 |------|------|
-| **工作台** | 智能会话、业务地图、内容管理、图片 / 视频工厂、调度中心 |
-| **渠道中心** | 账号保险柜、插件脚本 |
+| **工作台** | 智能会话、内容管理、图片 / 视频工厂 |
+| **渠道中心** | 账号管理、导航配置、插件脚本、调度中心 |
 | **智能配置** | 代理档案、技能、MCP、模型、意图规则、知识库 |
 | **系统设置** | 权限、渠道、运行观测 |
 
@@ -93,6 +97,7 @@ ChatCMS 把种草生产装回一张**本机桌面**：从灵感到发布走同�
 
 代理可绑定渠道脚本：插件侧输入 `@` 引用脚本，经会话由 Agent 在当前页执行；桌面会话 `@` 仅技能 / MCP。
 
+<!-- github-trim:start -->
 <p align="center">
   <img src="docs/public/extension/ext1.png" alt="插件 · 对话" width="240" />
   &nbsp;
@@ -100,6 +105,7 @@ ChatCMS 把种草生产装回一张**本机桌面**：从灵感到发布走同�
   &nbsp;
   <img src="docs/public/extension/ext3.png" alt="插件 · 发布填表" width="240" />
 </p>
+<!-- github-trim:end -->
 
 相关仓库：[chatcms-extension](https://github.com/bridgehsu/chatcms-extension)
 

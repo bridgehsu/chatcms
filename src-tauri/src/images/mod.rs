@@ -22,6 +22,9 @@ pub struct GeneratedImage {
     /// 备注
     #[serde(default)]
     pub remark: String,
+    /// 标签名列表（与 tag_item.name 对齐）
+    #[serde(default)]
+    pub tags: Vec<String>,
     /// 最近修改时间；旧数据缺省时为 0，前端回退 created
     #[serde(default)]
     pub updated: i64,

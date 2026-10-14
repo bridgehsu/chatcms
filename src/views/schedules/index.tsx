@@ -5,6 +5,7 @@ import { invoke } from '@/hooks/useTauri';
 import type { ScheduleProject } from '@/types';
 import CabinX, { type CabinXColumn } from '@/components/CabinX';
 import { formatTime } from '@/utils/time';
+import { slicePage } from '@/utils/paging';
 
 export const SchedulesPage = () => {
     const navigate = useNavigate();
@@ -18,7 +19,7 @@ export const SchedulesPage = () => {
                     [p.name, p.description].join(' ').toLowerCase().includes(q),
                 );
             }
-            return { list, total: list.length, pageNum: 1, pageSize: Math.max(list.length, 10) };
+            return slicePage(list, params);
         },
         add: async (data: any) => {
             const created = await invoke<ScheduleProject>('schedule_add', {
@@ -120,7 +121,7 @@ export const SchedulesPage = () => {
     ];
 
     return (
-        <div className="page page-scroll">
+        <div className="page">
             <CabinX
                 api={api}
                 columns={columns}

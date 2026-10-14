@@ -7,7 +7,7 @@ import type { GeneratedVideo } from "../types";
 import { useVideos } from "../hooks/useVideos";
 import { VideoTable } from "./VideoTable";
 
-const PAGE_SIZE = 10;
+const PAGE_SIZE = 20;
 
 const SOURCE_OPTIONS: { value: SourceFilter; label: string }[] = [
   { value: "all", label: "全部" },
@@ -179,9 +179,10 @@ export const VideosBoard = () => {
         <MediaEditModal
           title={editing.prompt}
           note={editing.remark || ""}
+          tags={editing.tags ?? []}
           onClose={() => setEditing(null)}
-          onSave={async (title, note) => {
-            await updateMeta(editing.id, title, note);
+          onSave={async (title, note, tags) => {
+            await updateMeta(editing.id, title, note, tags);
           }}
         />
       )}

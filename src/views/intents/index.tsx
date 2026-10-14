@@ -4,6 +4,7 @@ import { RedoOutlined } from '@ant-design/icons';
 import { invoke } from '@/hooks/useTauri';
 import CabinX, { ActionOverflow, type CabinXColumn } from '@/components/CabinX';
 import { formatTime } from '@/utils/time';
+import { slicePage } from '@/utils/paging';
 
 export interface IntentRule {
     id: string;
@@ -41,7 +42,7 @@ export const IntentsPage = () => {
                     [r.label, r.kind, ...(r.keywords ?? [])].join(' ').toLowerCase().includes(q),
                 );
             }
-            return { list, total: list.length, pageNum: 1, pageSize: Math.max(list.length, 10) };
+            return slicePage(list, params);
         },
         edit: async (data: any) => {
             const { id, keywords, weight, enabled } = data;
@@ -210,7 +211,7 @@ export const IntentsPage = () => {
     ];
 
     return (
-        <div className="page page-scroll">
+        <div className="page">
             <CabinX
                 api={api}
                 columns={columns}

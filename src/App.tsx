@@ -4,9 +4,10 @@ import { App as AntdApp, ConfigProvider, theme } from "antd";
 import { useThemeStore } from "@/stores/useThemeStore";
 import { AppLayout } from "@/layout/AppLayout";
 import { ChatPage } from "@/views/chat";
-import { MapPage } from "@/views/map";
-import { NavBookmarksPage } from "@/views/nav";
+import { NavConfigPage } from "@/views/nav";
 import { ContentPage } from "@/views/content";
+import { CreationsPage, CreationsEditPage } from "@/views/creations";
+import { TagsPage } from "@/views/tags";
 import { ImagesPage, ImageGeneratePage } from "@/views/images";
 import { VideosPage, VideoStudioPage } from "@/views/videos";
 import { AccountsPage } from "@/views/accounts";
@@ -59,9 +60,13 @@ const App = () => {
             <Route element={<AppLayout />}>
               <Route index element={<Navigate to="/chat" replace />} />
               <Route path="chat" element={<ChatPage />} />
-              <Route path="map" element={<MapPage />} />
-              <Route path="nav" element={<NavBookmarksPage />} />
+              <Route path="nav" element={<NavConfigPage />} />
+              <Route path="map" element={<Navigate to="/nav" replace />} />
               <Route path="content" element={<ContentPage />} />
+              <Route path="creations" element={<CreationsPage />} />
+              <Route path="creations/new" element={<CreationsEditPage />} />
+              <Route path="creations/:id/edit" element={<CreationsEditPage />} />
+              <Route path="tags" element={<TagsPage />} />
               <Route path="images" element={<ImagesPage />} />
               <Route path="images/generate" element={<ImageGeneratePage />} />
               <Route path="videos" element={<VideosPage />} />

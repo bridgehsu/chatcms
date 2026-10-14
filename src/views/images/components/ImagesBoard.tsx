@@ -1,5 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from "react";
+import { Form } from "antd";
 import CabinX, { type CabinXColumn } from "@/components/CabinX";
+import { TagSelect } from "@/components/TagSelect";
 import { invoke } from "@/hooks/useTauri";
 import { formatTime } from "@/utils/time";
 import { PublishModal, type PublishSource } from "@/views/publish/PublishModal";
@@ -110,7 +112,7 @@ export const ImagesBoard = () => {
         );
 
         const pageNum = params?.pageNum ?? 1;
-        const pageSize = params?.pageSize ?? 10;
+        const pageSize = params?.pageSize ?? 20;
         const start = (pageNum - 1) * pageSize;
         const pageList = list.slice(start, start + pageSize);
         await ensurePreviews(pageList);
@@ -129,7 +131,8 @@ export const ImagesBoard = () => {
         await invoke("image_update", {
           id: String(data.id),
           title: String(data.prompt ?? "").trim(),
-          note: String(data.remark ?? ""),
+          remark: String(data.remark ?? ""),
+          tags: Array.isArray(data.tags) ? data.tags : [],
         });
       },
       del: async (id: string | number) => {
@@ -241,6 +244,27 @@ export const ImagesBoard = () => {
       },
     },
     {
+      title: "标签",
+      dataIndex: "tags",
+      key: "tags",
+      width: 140,
+      editor: {
+        name: "tags",
+        label: "标签",
+        type: "select",
+        renderFormItem: () => (
+          <Form.Item name="tags" label="标签">
+            <TagSelect />
+          </Form.Item>
+        ),
+      },
+      render: (tags: string[] | undefined) => {
+        const list = tags ?? [];
+        if (!list.length) return "—";
+        return list.slice(0, 3).join("、") + (list.length > 3 ? "…" : "");
+      },
+    },
+    {
       title: "来源",
       dataIndex: "model",
       key: "source",
@@ -301,6 +325,7 @@ export const ImagesBoard = () => {
           id: record.id,
           prompt: record.prompt,
           remark: record.remark || "",
+          tags: record.tags ?? [],
         })}
       />
 

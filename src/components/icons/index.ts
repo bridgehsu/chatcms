@@ -8,6 +8,8 @@ export { IconMap } from "./IconMap";
 export { IconNav } from "./IconNav";
 export { IconImages } from "./IconImages";
 export { IconContent } from "./IconContent";
+export { IconCreations } from "./IconCreations";
+export { IconTags } from "./IconTags";
 export { IconVideos } from "./IconVideos";
 export { IconAccounts } from "./IconAccounts";
 export { IconMedia } from "./IconMedia";

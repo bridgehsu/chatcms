@@ -1,5 +1,5 @@
 import React, {useCallback, useEffect, useMemo, useState} from 'react';
-import {App as AntdApp, Button, Card, DatePicker, Form, Input, Select, Spin, Switch, Table} from 'antd';
+import {App as AntdApp, Button, Card, DatePicker, Form, Input, Select, Spin, Switch, Table, Tooltip} from 'antd';
 import Action from './Action';
 import Search from './Search';
 // 类型定义从本地 types.ts 导入，避免自引用
@@ -17,14 +17,36 @@ export type {
 } from './types';
 import Editor from "./Editor.tsx";
 import { IconPlus } from "@/components/icons";
+import { DEFAULT_PAGE_SIZE } from "@/utils/paging";
 
 export {ActionOverflow} from './Action';
 export type {ActionItem} from './Action';
+
+/** 表格单元格文本超过该长度统一截断，悬停看全文 */
+const CELL_TEXT_MAX = 30;
+
+const clipCellText = (text: string): React.ReactNode => {
+    if (text.length <= CELL_TEXT_MAX) return text;
+    return (
+        <Tooltip title={text} placement="topLeft">
+            <span className="cabinx-cell-clip">{`${text.slice(0, CELL_TEXT_MAX)}…`}</span>
+        </Tooltip>
+    );
+};
+
+/** 仅对纯文本结果截断；自定义 React 节点原样返回 */
+const maybeClipCell = (node: React.ReactNode): React.ReactNode => {
+    if (typeof node === 'string' || typeof node === 'number') {
+        return clipCellText(String(node));
+    }
+    return node;
+};
 
 // 默认的单元格渲染：
 // - 当值为数组时，拼接多个 label/name/title/value
 // - 当值为对象时，优先取 label/name/title/value
 // - 其他情况按字符串输出，空值使用 '-'
+// - 纯文本超过 CELL_TEXT_MAX 统一截断
 const defaultRenderCell = (value: any): React.ReactNode => {
     if (Array.isArray(value)) {
         if (value.length === 0) return '-';
@@ -35,11 +57,15 @@ const defaultRenderCell = (value: any): React.ReactNode => {
                 return v.label ?? v.name ?? v.title ?? String(v.value ?? '');
             })
             .filter(Boolean);
-        return labels.join('、');
+        return maybeClipCell(labels.join('、'));
     }
     if (value == null || value === '') return '-';
-    if (typeof value === 'object') return value.label ?? value.name ?? value.title ?? String(value.value ?? '');
-    return String(value);
+    if (typeof value === 'object') {
+        return maybeClipCell(
+            value.label ?? value.name ?? value.title ?? String(value.value ?? ''),
+        );
+    }
+    return maybeClipCell(String(value));
 };
 
 // 支持异步下拉选项的通用选择器（用于搜索表单）
@@ -169,7 +195,7 @@ const CabinX: React.FC<CabinXProps> = ({
     const [btnLoading, setBtnLoading] = useState<boolean>(false);
     // 添加排序状态
     const [sorterState, setSorterState] = useState<{ field?: string; order?: string }>({});
-    const [pagination, setPagination] = useState({pageNum: 1, pageSize: 10, total: 0});
+    const [pagination, setPagination] = useState({pageNum: 1, pageSize: DEFAULT_PAGE_SIZE, total: 0});
 
     const {searchFormFields, editorFormFields, tableColumns} = useMemo(() => {
         // 创建带有原始索引的字段数组，用于排序
@@ -303,7 +329,7 @@ const CabinX: React.FC<CabinXProps> = ({
         void load();
     }, [columns]);
 
-    const fetchData = useCallback(async (formValues: any = {}, pageNum = 1, pageSize = 10, sortField?: string, sortOrder?: string) => {
+    const fetchData = useCallback(async (formValues: any = {}, pageNum = 1, pageSize = DEFAULT_PAGE_SIZE, sortField?: string, sortOrder?: string) => {
         setLoading(true);
         try {
             const params = {...formValues, pageNum, pageSize};
@@ -459,11 +485,18 @@ const CabinX: React.FC<CabinXProps> = ({
                     if (dictMap[fieldName]) {
                         enhanced.render = (value: any) => {
                             const mapped = dictMap[fieldName]?.[value as any];
-                            return mapped ?? defaultRenderCell(value);
+                            if (mapped != null && mapped !== '') {
+                                return maybeClipCell(mapped);
+                            }
+                            return defaultRenderCell(value);
                         };
                     } else {
                         enhanced.render = (value: any) => defaultRenderCell(value);
                     }
+                } else {
+                    const originalRender = enhanced.render;
+                    enhanced.render = (...args: any[]) =>
+                        maybeClipCell(originalRender(...args));
                 }
                 return enhanced;
             }
@@ -529,10 +562,10 @@ const CabinX: React.FC<CabinXProps> = ({
     }, [editorFormFields, filterEditorFields, currentItem]);
 
     return (
-        <div style={{display: 'flex', flexDirection: 'column', height: '100%'}}>
-            {/* Topbar：突破 .page padding，贴顶全宽；PageShell 内嵌时可隐藏 */}
+        <div className="cabinx-root">
+            {/* Topbar 固定在内容区顶部，不随表格滚动；PageShell 内嵌时可隐藏 */}
             {!hideTopbar && (
-                <header className="topbar" style={{margin: '-24px -10px 0'}}>
+                <header className="topbar cabinx-topbar">
                     <div className="topbar-text">
                         <h1 className="topbar-title">{pageTitle}</h1>
                     </div>
@@ -545,10 +578,10 @@ const CabinX: React.FC<CabinXProps> = ({
                 </header>
             )}
 
-            {/* 搜索栏 + 表格区，统一加回 padding */}
-            <div style={{display: 'flex', flexDirection: 'column', gap: 12, padding: hideTopbar ? '0' : '16px 0', flex: 1, minHeight: 0}}>
+            {/* 搜索栏 + 表格区可滚动 */}
+            <div className={`cabinx-body${hideTopbar ? " cabinx-body--flush" : ""}`}>
             {searchFormFields.length > 0 && (
-                <Card size="small" styles={{body: {padding: '10px 16px'}}}>
+                <Card size="small" className="cabinx-search" styles={{body: {padding: '10px 16px'}}}>
                     <Search
                         searchForm={searchForm}
                         searchFormFields={searchFormFields}
@@ -562,7 +595,7 @@ const CabinX: React.FC<CabinXProps> = ({
             {/* 数据表格 */}
             <Card
                 size="small"
-                style={{flex: 1}}
+                className="cabinx-table-card"
                 styles={{body: {padding: 0}}}
             >
                 <Table
@@ -578,6 +611,7 @@ const CabinX: React.FC<CabinXProps> = ({
                         pageSize: pagination.pageSize,
                         total: pagination.total,
                         showSizeChanger: true,
+                        pageSizeOptions: ['10', '20', '50', '100'],
                         showTotal: (t: number) => `共 ${t} 条`,
                         size: 'small',
                     }}

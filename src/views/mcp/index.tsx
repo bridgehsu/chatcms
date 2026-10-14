@@ -4,6 +4,7 @@ import { invoke } from '@/hooks/useTauri';
 import type { McpServerInfo } from '@/types';
 import CabinX, { type CabinXColumn } from '@/components/CabinX';
 import { MCP_PRESETS } from '@/config/mcpPresets';
+import { slicePage } from '@/utils/paging';
 import { McpToolsModal } from './components/McpToolsModal';
 
 const parseArgs = (raw: string) =>
@@ -47,7 +48,7 @@ export const McpPage = () => {
                     return [s.name, s.config.description ?? '', cmd].join(' ').toLowerCase().includes(q);
                 });
             }
-            return { list, total: list.length, pageNum: 1, pageSize: Math.max(list.length, 10) };
+            return slicePage(list, params);
         },
         add: async (data: any) => invoke('mcp_add', data),
         edit: async (data: any) => {
@@ -275,7 +276,7 @@ export const McpPage = () => {
     ];
 
     return (
-        <div className="page page-scroll">
+        <div className="page">
             <CabinX
                 api={api}
                 columns={columns}

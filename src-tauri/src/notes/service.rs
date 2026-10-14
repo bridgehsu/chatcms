@@ -108,6 +108,7 @@ pub async fn create_note(
         source_session_title: source_session_title.filter(|s| !s.is_empty()),
         source_message_id: source_message_id.filter(|s| !s.is_empty()),
         knowledge_id: None,
+        tags: Vec::new(),
         created_at: now,
         updated_at: now,
     };
@@ -128,6 +129,7 @@ pub async fn update_note(
     source_session_id: Option<String>,
     source_session_title: Option<String>,
     source_message_id: Option<String>,
+    tags: Option<Vec<String>>,
 ) -> Result<CmsNote, String> {
     let mut note = repo::get_note(app, &id)
         .await
@@ -153,6 +155,9 @@ pub async fn update_note(
     }
     if let Some(s) = source_message_id {
         note.source_message_id = if s.is_empty() { None } else { Some(s) };
+    }
+    if let Some(t) = tags {
+        note.tags = crate::tags::service::ensure_names(app, t).await?;
     }
     note.updated_at = now_ms();
     let kid = upsert_knowledge_bridge(app, state, &note).await?;

@@ -64,8 +64,11 @@ pub async fn image_update(
     id: String,
     title: String,
     remark: String,
+    tags: Option<Vec<String>>,
 ) -> Result<GeneratedImage, String> {
-    super::update(&app, id, title, remark).await.map_err(|e| e.to_string())
+    super::update(&app, id, title, remark, tags)
+        .await
+        .map_err(|e| e.to_string())
 }
 
 #[tauri::command]

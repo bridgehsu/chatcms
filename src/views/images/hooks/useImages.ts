@@ -108,15 +108,19 @@ export const useImages = () => {
     [attachPreview],
   );
 
-  const updateMeta = useCallback(async (id: string, title: string, note: string) => {
-    const updated = await invoke<GeneratedImage>("image_update", {
-      id,
-      title,
-      note,
-    });
-    setImages((prev) => prev.map((i) => (i.id === id ? updated : i)));
-    return updated;
-  }, []);
+  const updateMeta = useCallback(
+    async (id: string, title: string, note: string, tags?: string[]) => {
+      const updated = await invoke<GeneratedImage>("image_update", {
+        id,
+        title,
+        remark: note,
+        tags: tags ?? [],
+      });
+      setImages((prev) => prev.map((i) => (i.id === id ? updated : i)));
+      return updated;
+    },
+    [],
+  );
 
   const remove = useCallback(async (id: string) => {
     await invoke("image_delete", { id });

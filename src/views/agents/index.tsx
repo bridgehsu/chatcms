@@ -22,6 +22,7 @@ import {
   type SkillsConfig,
 } from "@/utils/agentSkills";
 import { formatTime } from "@/utils/time";
+import { slicePage } from "@/utils/paging";
 import SkillsField from "./components/SkillsField";
 import ScriptsField from "./components/ScriptsField";
 import PermField from "./components/PermField";
@@ -64,12 +65,7 @@ export const AgentsPage = () => {
           const q = params.name.trim().toLowerCase();
           list = list.filter((a) => a.name.toLowerCase().includes(q));
         }
-        return {
-          list,
-          total: list.length,
-          pageNum: 1,
-          pageSize: Math.max(list.length, 10),
-        };
+        return slicePage(list, params);
       },
       add: async (data: any) => invoke("agent_add", data),
       edit: async (data: any) => {
@@ -121,6 +117,18 @@ export const AgentsPage = () => {
 
   const columns: CabinXColumn<AgentProfile>[] = [
     {
+      title: "Logo",
+      dataIndex: "name",
+      key: "logo",
+      fixed: "left",
+      width: 64,
+      render: (name: string) => (
+        <span className="agent-table__avatar" aria-hidden>
+          {(name || "?").slice(0, 1)}
+        </span>
+      ),
+    },
+    {
       title: "名称",
       dataIndex: "name",
       key: "name",
@@ -133,9 +141,6 @@ export const AgentsPage = () => {
       },
       render: (name: string, record: AgentProfile) => (
         <span className="agent-table__name">
-          <span className="agent-table__avatar" aria-hidden>
-            {(name || "?").slice(0, 1)}
-          </span>
           <span>{name}</span>
           {record.id === activeAgentId ? (
             <Tag color="gold" className="agent-table__tag">
@@ -511,7 +516,7 @@ export const AgentsPage = () => {
   };
 
   return (
-    <div className="page page-scroll">
+    <div className="page">
       <CabinX
         api={api}
         columns={columns}

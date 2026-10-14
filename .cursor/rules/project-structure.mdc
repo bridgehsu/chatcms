@@ -25,6 +25,7 @@ chatcms/
 │   └── package.json     # 独立依赖；产物 dist/ 不入库
 ├── scripts/             # 工程脚本与静态资源
 │   ├── dev.sh           # 开发启动脚本
+│   ├── trim-github-readme.mjs # 裁剪 README → GitHub 精简版（github-trim 标记）
 │   ├── database/        # 数据库脚本
 │   │   └── schema.sql   # SQLite 建表 DDL（db.rs 编译期 include_str! 加载）
 │   ├── media/           # 渠道脚本种子（include_str! → 首次写入 data_root/scripts/<CODE>/）
@@ -67,8 +68,9 @@ src/
 │   └── components/         # Sidebar、Topbar、ThemeToggle、PageShell
 ├── views/
 │   ├── chat/               # 智能会话（@脚本/技能/MCP；助手回复一键保存 / AI整理）
-│   ├── map/                # 业务地图看板（分区入口 / 笔记 / 时钟）
 │   ├── content/            # 内容管理 · AI 笔记（SQLite cms_note；Novel 富文本；桥接 knowledge 供 Agent 检索）
+│   ├── creations/          # 创作发布 · 列表 CabinX；pages/EditPage 新增/编辑（按 kind；关联笔记/图/视频/标签）
+│   ├── tags/               # 标签管理 · CabinX CRUD（跨创作/内容/图片/视频共用词表）
 │   ├── images/             # 图片工厂 · AI 生图与本地保存
 │   ├── videos/             # 视频工厂 · AI 生视频 / MPT 口播工程页 / 本地保存
 │   ├── schedules/          # 调度中心（渠道中心）· 任务工作流：串联插件脚本，可 @任务
@@ -82,11 +84,12 @@ src/
 │   ├── scripts/            # 插件脚本：index 列表；pages/EditPage 编排；components/{SideHeader,MetaForm,FilePanel,EditorPane,…}
 │   ├── crawler/            # 采集 Worker 页已从导航下线（旧路由重定向到账号管理）
 │   ├── accounts/           # 账号管理（渠道中心 · 本地密码本）
-│   ├── nav/                # 导航书签
+│   ├── nav/                # 导航配置 · CabinX 表格（常用工具 / 分类入口；同源 business_map）
 │   └── publish/            # 发布到浏览器插件（自动填表桥接弹窗）
 ├── components/
 │   ├── CabinX/             # 通用业务组件库
 │   ├── ScriptCodeEditor/   # 插件/渠道脚本 CodeMirror 编辑器
+│   ├── TagSelect.tsx       # 跨页标签选择（读 tag_list，可新建名称）
 │   ├── NotesClip.tsx       # 备注截断 + Tooltip
 │   ├── Title/              # 页面标题组件
 │   ├── FormSec.tsx         # 表单分区标题（色条 + hint）
@@ -190,7 +193,7 @@ src-tauri/src/
 │   └── commands.rs
 ├── bridge/              # 浏览器插件桥接（127.0.0.1:17890）
 │   └── mod.rs           # /chat/* 会话 SSE；/chat/complete 脚本直调补全；agents/scripts/skills/mcp；script-jobs；session-groups
-├── business_map/        # 业务地图状态持久化
+├── business_map/        # 导航配置状态持久化（favorites / sections；扩展导航同源）
 │   ├── mod.rs
 │   └── commands.rs
 ├── channels/            # IM 渠道运行时（Telegram 等）
@@ -218,6 +221,16 @@ src-tauri/src/
 │   ├── service.rs
 │   └── commands.rs      # media_platform_* + script_pkg_* / script_file_* / open_editor
 ├── notes/               # 内容管理笔记（cms_note / cms_note_group；桥接 knowledge）
+│   ├── mod.rs
+│   ├── repository.rs
+│   ├── service.rs
+│   └── commands.rs
+├── creations/           # 创作发布（creation_item：dynamic / article / video 草稿 CRUD）
+│   ├── mod.rs
+│   ├── repository.rs
+│   ├── service.rs
+│   └── commands.rs
+├── tags/                # 标签管理（tag_item；ensure_names 供创作/素材写入）
 │   ├── mod.rs
 │   ├── repository.rs
 │   ├── service.rs

@@ -17,6 +17,7 @@ type BackendNote = {
   sourceSessionTitle?: string | null;
   sourceMessageId?: string | null;
   knowledgeId?: string | null;
+  tags?: string[];
   createdAt: number;
   updatedAt: number;
 };
@@ -41,6 +42,7 @@ const mapNote = (n: BackendNote): AiNote => ({
   sourceSessionTitle: n.sourceSessionTitle ?? null,
   sourceMessageId: n.sourceMessageId ?? null,
   knowledgeId: n.knowledgeId ?? null,
+  tags: n.tags ?? [],
   createdAt: n.createdAt,
   updatedAt: n.updatedAt,
 });
@@ -193,6 +195,7 @@ interface NotesStore extends AiNotesState {
         | "sourceSessionId"
         | "sourceSessionTitle"
         | "sourceMessageId"
+        | "tags"
       >
     >,
   ) => Promise<void>;
@@ -317,6 +320,7 @@ export const useNotesStore = create<NotesStore>((set, get) => ({
       payload.sourceSessionTitle = patch.sourceSessionTitle ?? "";
     if (patch.sourceMessageId !== undefined)
       payload.sourceMessageId = patch.sourceMessageId ?? "";
+    if (patch.tags !== undefined) payload.tags = patch.tags ?? [];
     const updated = await invoke<BackendNote>("notes_update", payload);
     const note = mapNote(updated);
     set({

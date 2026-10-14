@@ -10,20 +10,27 @@ import { invoke } from "@/hooks/useTauri";
 export type PublishSource =
   | {
       kind: "dynamic";
+      /** 平台标题；创作侧请优先传 headline */
       title?: string;
+      headline?: string;
       content: string;
       imageIds: string[];
     }
   | {
       kind: "article";
       title: string;
+      headline?: string;
       content: string;
+      digest?: string;
+      coverUrl?: string;
     }
   | {
       kind: "video";
       title?: string;
+      headline?: string;
       content: string;
       videoId: string;
+      coverUrl?: string;
     };
 
 type Props = {
@@ -47,6 +54,8 @@ const plainToHtml = (text: string) =>
 export const PublishModal = ({ source, onClose }: Props) => {
   const options = useMemo(() => platformsForKind(source.kind), [source.kind]);
   const [title, setTitle] = useState(() => {
+    const headline = "headline" in source ? source.headline?.trim() : "";
+    if (headline) return headline;
     if (source.kind === "article") return source.title;
     if (source.kind === "video") return source.title ?? source.content.slice(0, 40);
     return source.title ?? "";
@@ -85,31 +94,44 @@ export const PublishModal = ({ source, onClose }: Props) => {
       };
     }
     if (kind === "video" && source.kind === "video") {
+      const data: Record<string, unknown> = {
+        title: title.trim() || "未命名视频",
+        content: content.trim(),
+        video: {
+          name: "video.mp4",
+          url: publishMediaUrl("video", source.videoId, bridgeBase),
+          type: "video/mp4",
+        },
+      };
+      if (source.coverUrl?.trim()) {
+        data.cover = {
+          name: "cover.png",
+          url: source.coverUrl.trim(),
+          type: "image/png",
+        };
+      }
       return {
         platforms,
         isAutoPublish: false,
-        data: {
-          title: title.trim() || "未命名视频",
-          content: content.trim(),
-          video: {
-            name: "video.mp4",
-            url: publishMediaUrl("video", source.videoId, bridgeBase),
-            type: "video/mp4",
-          },
-        },
+        data,
       };
     }
     // article
     const md = content.trim();
+    const digest =
+      (source.kind === "article" && source.digest?.trim()) || md.slice(0, 120);
+    const coverUrl =
+      (source.kind === "article" && source.coverUrl?.trim()) ||
+      publishPlaceholderCoverUrl(bridgeBase);
     return {
       platforms,
       isAutoPublish: false,
       data: {
         title: title.trim() || "无标题",
-        digest: md.slice(0, 120),
+        digest,
         cover: {
           name: "cover.png",
-          url: publishPlaceholderCoverUrl(bridgeBase),
+          url: coverUrl,
           type: "image/png",
         },
         htmlContent: plainToHtml(md),

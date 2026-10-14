@@ -8,6 +8,7 @@ export type GeneratedVideo = {
   created: number;
   remote_id?: string | null;
   remark?: string;
+  tags?: string[];
   updated?: number;
 };
 

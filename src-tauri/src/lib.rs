@@ -16,6 +16,8 @@ mod kbase;
 mod medias;
 mod mpt;
 mod notes;
+mod creations;
+mod tags;
 mod bmarks;
 mod publish;
 mod schedules;
@@ -188,6 +190,18 @@ pub fn run() {
             notes::commands::notes_group_delete,
             notes::commands::notes_by_message,
             notes::commands::notes_import_legacy,
+            // creations · 创作发布
+            creations::commands::creation_list,
+            creations::commands::creation_get,
+            creations::commands::creation_add,
+            creations::commands::creation_update,
+            creations::commands::creation_remove,
+            // tags · 标签管理
+            tags::commands::tag_list,
+            tags::commands::tag_add,
+            tags::commands::tag_update,
+            tags::commands::tag_remove,
+            tags::commands::tag_ensure,
             // channels
             channels::commands::channel_list,
             channels::commands::channel_get,

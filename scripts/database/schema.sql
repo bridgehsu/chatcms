@@ -375,3 +375,49 @@ CREATE TABLE IF NOT EXISTS script_file (
 
 CREATE UNIQUE INDEX IF NOT EXISTS idx_script_file_pkg_path ON script_file(package_id, path);
 CREATE INDEX IF NOT EXISTS idx_script_file_pkg ON script_file(package_id);
+
+-- 创作发布 · 动态 / 文章 / 视频
+CREATE TABLE IF NOT EXISTS creation_item (
+    id              TEXT    PRIMARY KEY,
+    kind            TEXT    NOT NULL,                 -- dynamic | article | video
+    title           TEXT    NOT NULL DEFAULT '',
+    body            TEXT    NOT NULL DEFAULT '',
+    summary         TEXT    NOT NULL DEFAULT '',
+    cover_url       TEXT    NOT NULL DEFAULT '',
+    media_json      TEXT    NOT NULL DEFAULT '[]',    -- 图片/视频 URL 列表 JSON
+    tags_json       TEXT    NOT NULL DEFAULT '[]',
+    platforms_json  TEXT    NOT NULL DEFAULT '[]',    -- 目标平台 id 列表 JSON
+    status          TEXT    NOT NULL DEFAULT 'draft', -- draft | ready | published | failed
+    yn              INTEGER NOT NULL DEFAULT 0,
+    created         INTEGER NOT NULL,
+    updated         INTEGER NOT NULL
+);
+
+CREATE INDEX IF NOT EXISTS idx_creation_item_updated ON creation_item(updated DESC);
+CREATE INDEX IF NOT EXISTS idx_creation_item_kind ON creation_item(kind);
+
+-- 创作关联本地素材（笔记 / 图片 / 视频 id 列表）
+ALTER TABLE creation_item ADD COLUMN note_ids_json TEXT NOT NULL DEFAULT '[]';
+ALTER TABLE creation_item ADD COLUMN image_ids_json TEXT NOT NULL DEFAULT '[]';
+ALTER TABLE creation_item ADD COLUMN video_ids_json TEXT NOT NULL DEFAULT '[]';
+-- 平台侧标题（动态标题 / 文章标题 / 视频标题）；title 仍为创作列表显示名
+ALTER TABLE creation_item ADD COLUMN headline TEXT NOT NULL DEFAULT '';
+
+-- 标签管理（跨内容 / 创作 / 图片 / 视频共用）
+CREATE TABLE IF NOT EXISTS tag_item (
+    id         TEXT    PRIMARY KEY,
+    name       TEXT    NOT NULL,
+    color      TEXT    NOT NULL DEFAULT '',
+    notes      TEXT    NOT NULL DEFAULT '',
+    yn         INTEGER NOT NULL DEFAULT 0,
+    created    INTEGER NOT NULL,
+    updated    INTEGER NOT NULL
+);
+
+CREATE UNIQUE INDEX IF NOT EXISTS idx_tag_item_name ON tag_item(name) WHERE yn = 0;
+CREATE INDEX IF NOT EXISTS idx_tag_item_updated ON tag_item(updated DESC);
+
+-- 各业务实体挂标签（JSON 名称数组，与 tag_item.name 对齐）
+ALTER TABLE images ADD COLUMN tags TEXT NOT NULL DEFAULT '[]';
+ALTER TABLE videos ADD COLUMN tags TEXT NOT NULL DEFAULT '[]';
+ALTER TABLE cms_note ADD COLUMN tags TEXT NOT NULL DEFAULT '[]';

@@ -4,6 +4,7 @@ import { ExportOutlined } from "@ant-design/icons";
 import { invoke } from "@/hooks/useTauri";
 import CabinX, { ActionOverflow, type CabinXColumn } from "@/components/CabinX";
 import { formatTime } from "@/utils/time";
+import { slicePage } from "@/utils/paging";
 import type {
   KnowledgeEntry,
   KnowledgeExportResult,
@@ -74,12 +75,7 @@ export const KnowledgePanel = () => {
               .includes(q),
           );
         }
-        return {
-          list,
-          total: list.length,
-          pageNum: 1,
-          pageSize: Math.max(list.length, 10),
-        };
+        return slicePage(list, params);
       },
       add: async (data: Record<string, unknown>) =>
         invoke("knowledge_add", {

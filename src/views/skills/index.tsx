@@ -4,6 +4,7 @@ import { invoke } from '@/hooks/useTauri';
 import type { Skill } from '@/types';
 import CabinX, { type CabinXColumn } from '@/components/CabinX';
 import { formatTime } from '@/utils/time';
+import { slicePage } from '@/utils/paging';
 
 const DEFAULT_BODY = `# 技能标题\n\n## 何时使用\n\n…\n\n## 步骤\n\n1. …\n`;
 
@@ -34,7 +35,7 @@ export const SkillsPage = () => {
                     [s.name, s.description, s.body].join(' ').toLowerCase().includes(q),
                 );
             }
-            return { list, total: list.length, pageNum: 1, pageSize: Math.max(list.length, 10) };
+            return slicePage(list, params);
         },
         add: async (data: any) => invoke('skill_add', data),
         edit: async (data: any) => {
@@ -240,7 +241,7 @@ export const SkillsPage = () => {
     };
 
     return (
-        <div className="page page-scroll">
+        <div className="page">
             {npxOpen && (
                 <div className="skill-npx-panel">
                     <div className="skill-npx-title">从 npm 安装技能包</div>

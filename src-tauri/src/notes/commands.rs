@@ -46,6 +46,7 @@ pub async fn notes_update(
     source_session_id: Option<String>,
     source_session_title: Option<String>,
     source_message_id: Option<String>,
+    tags: Option<Vec<String>>,
 ) -> Result<CmsNote, String> {
     super::service::update_note(
         &app,
@@ -58,6 +59,7 @@ pub async fn notes_update(
         source_session_id,
         source_session_title,
         source_message_id,
+        tags,
     )
     .await
 }

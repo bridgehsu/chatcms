@@ -1,4 +1,4 @@
-/** 与桌面业务地图同源的导航类型（精简视图） */
+/** 与桌面导航配置同源的类型（精简视图；持久化 business_map） */
 
 export type MapLink = {
   id: string

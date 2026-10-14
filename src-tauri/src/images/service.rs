@@ -344,6 +344,7 @@ async fn persist_generated(
         path: path.to_string_lossy().to_string(),
         created: ts,
         remark: String::new(),
+        tags: Vec::new(),
         updated: ts,
     };
 
@@ -451,6 +452,7 @@ pub async fn import_bytes(
         path: path.to_string_lossy().to_string(),
         created: ts,
         remark: String::new(),
+        tags: Vec::new(),
         updated: ts,
     };
 
@@ -480,6 +482,7 @@ pub async fn update(
     id: String,
     title: String,
     remark: String,
+    tags: Option<Vec<String>>,
 ) -> Result<GeneratedImage> {
     let title = title.trim().to_string();
     if title.is_empty() {
@@ -492,6 +495,11 @@ pub async fn update(
     };
     item.prompt = title.chars().take(200).collect();
     item.remark = remark;
+    if let Some(t) = tags {
+        item.tags = crate::tags::service::ensure_names(app, t)
+            .await
+            .map_err(|e| anyhow::anyhow!(e))?;
+    }
     item.updated = now_ms();
     let updated = item.clone();
     repo::save(app, &updated).await;

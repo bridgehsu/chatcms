@@ -13,38 +13,12 @@ import {
 } from "@/components/icons";
 import { titleForPath, subtitleForPath } from "@/layout/nav";
 import { useChatStore } from "@/stores/useChatStore";
-import { MapSearch } from "@/views/map/components/MapSearch";
-import { useBusinessMap } from "@/views/map/hooks/useBusinessMap";
 import { AgentPicker } from "@/views/chat/components/AgentPicker";
 import {
   SCRIPT_PKG_SAVE_EVENT,
   SCRIPT_PKG_TOPBAR_REQUEST,
   SCRIPT_PKG_TOPBAR_STATE,
 } from "@/utils/scriptPkgTopbar";
-
-const MapActions = () => {
-  const { favorites, sections } = useBusinessMap();
-
-  const openAddSection = () => {
-    window.dispatchEvent(new CustomEvent("map:open-add-section"));
-  };
-
-  return (
-    <>
-      <MapSearch favorites={favorites} sections={sections} />
-      <button
-        type="button"
-        className="topbar-action-btn"
-        aria-label="新增分类"
-        title="新增分类"
-        onClick={openAddSection}
-      >
-        <IconPlus />
-        <span>新增分类</span>
-      </button>
-    </>
-  );
-};
 
 /** 图片工厂列表 · 顶栏右侧操作 */
 const ImagesFactoryActions = () => {
@@ -437,6 +411,37 @@ const GeneralActions = () => {
   );
 };
 
+const CreationEditActions = () => {
+  const [busy, setBusy] = useState(false);
+
+  useEffect(() => {
+    const onBusy = (e: Event) => {
+      const detail = (e as CustomEvent<{ busy?: boolean }>).detail;
+      setBusy(!!detail?.busy);
+    };
+    window.addEventListener("creation-edit:topbar-busy", onBusy);
+    window.dispatchEvent(new CustomEvent("creation-edit:topbar-request"));
+    return () => window.removeEventListener("creation-edit:topbar-busy", onBusy);
+  }, []);
+
+  return (
+    <>
+      <Link className="topbar-back" to="/creations">
+        ← 返回列表
+      </Link>
+      <button
+        type="button"
+        className="topbar-action-btn topbar-action-btn--primary"
+        disabled={busy}
+        onClick={() => window.dispatchEvent(new CustomEvent("creation-edit:save"))}
+      >
+        <IconSave />
+        <span>{busy ? "保存中…" : "保存"}</span>
+      </button>
+    </>
+  );
+};
+
 const CrawlerConfigActions = () => {
   const [state, setState] = useState<CrawlerTopbarState>({
     busy: false,
@@ -500,12 +505,13 @@ export const Topbar = () => {
   const { pathname } = useLocation();
   const pageTitle = titleForPath(pathname);
   const pageSub = subtitleForPath(pathname);
-  const isMap = pathname === "/map";
   const isImages = pathname === "/images";
   const isImageGenerate = pathname === "/images/generate";
   const isVideos = pathname === "/videos";
   const isVideoStudio = pathname === "/videos/studio";
   const isScriptPkgEdit = /^\/scripts\/[^/]+\/edit$/.test(pathname);
+  const isCreationEdit =
+    pathname === "/creations/new" || /^\/creations\/[^/]+\/edit$/.test(pathname);
   const isCrawlerConfig = /^\/crawler\/[^/]+$/.test(pathname);
   const isPermissions = pathname === "/settings/permissions";
   const isGeneral = pathname === "/settings/general";
@@ -524,12 +530,12 @@ export const Topbar = () => {
       </div>
       <div className="topbar-actions">
         {isChat ? <ChatAgentActions /> : null}
-        {isMap ? <MapActions /> : null}
         {isImages ? <ImagesFactoryActions /> : null}
         {isImageGenerate ? <ImageGenerateActions /> : null}
         {isVideos ? <VideosFactoryActions /> : null}
         {isVideoStudio ? <VideoStudioActions /> : null}
         {isScriptPkgEdit ? <ScriptPackageEditActions /> : null}
+        {isCreationEdit ? <CreationEditActions /> : null}
         {isCrawlerConfig ? <CrawlerConfigActions /> : null}
         {isGeneral ? <GeneralActions /> : null}
         {isPermissions ? <PermissionsActions /> : null}

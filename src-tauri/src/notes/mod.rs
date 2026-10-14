@@ -25,6 +25,9 @@ pub struct CmsNote {
     /// 桥接的 knowledge 条目 id
     #[serde(default)]
     pub knowledge_id: Option<String>,
+    /// 标签名列表（与 tag_item.name 对齐）
+    #[serde(default)]
+    pub tags: Vec<String>,
     pub created_at: i64,
     pub updated_at: i64,
 }

@@ -14,7 +14,10 @@
     "package": "bash bin/package.sh",
     "package:mac": "bash bin/package-mac.sh",
     "package:win": "bash bin/package-windows.sh",
-    "package:win:ps": "powershell -ExecutionPolicy Bypass -File bin/package-windows.ps1"
+    "package:win:ps": "powershell -ExecutionPolicy Bypass -File bin/package-windows.ps1",
+    "readme:github": "node scripts/trim-github-readme.mjs --out README.github.md",
+    "readme:github:write": "node scripts/trim-github-readme.mjs --write",
+    "readme:github:dry": "node scripts/trim-github-readme.mjs --dry-run"
   },
   "dependencies": {
     "@ant-design/icons": "^6.3.2",

@@ -241,6 +241,7 @@ async fn save_bytes(
         created: ts,
         remote_id,
         remark: String::new(),
+        tags: Vec::new(),
         updated: ts,
     };
 
@@ -351,6 +352,7 @@ pub async fn import_bytes(
         created: ts,
         remote_id: None,
         remark: String::new(),
+        tags: Vec::new(),
         updated: ts,
     };
 
@@ -380,6 +382,7 @@ pub async fn update(
     id: String,
     title: String,
     remark: String,
+    tags: Option<Vec<String>>,
 ) -> Result<GeneratedVideo> {
     let title = title.trim().to_string();
     if title.is_empty() {
@@ -392,6 +395,11 @@ pub async fn update(
     };
     item.prompt = title.chars().take(200).collect();
     item.remark = remark;
+    if let Some(t) = tags {
+        item.tags = crate::tags::service::ensure_names(app, t)
+            .await
+            .map_err(|e| anyhow::anyhow!(e))?;
+    }
     item.updated = now_ms();
     let updated = item.clone();
     repo::save(app, &updated).await;

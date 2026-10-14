@@ -2,6 +2,7 @@ import { useMemo, useState } from "react";
 import { LinkOutlined } from "@ant-design/icons";
 import { App as AntdApp, Button, Input, Typography } from "antd";
 import { useNavigate } from "react-router-dom";
+import { TagSelect } from "@/components/TagSelect";
 import { useChatStore } from "@/stores/useChatStore";
 import { NOTE_TEMPLATES, type NoteTemplate } from "@/stores/useNotesStore";
 import { ModelPicker, readAuto } from "@/views/chat/components/ModelPicker";
@@ -11,7 +12,9 @@ import { NoteNovelEditor } from "./NoteNovelEditor";
 type Props = {
   note: AiNote | null;
   focusedGroupName: string;
-  onChange: (patch: Partial<Pick<AiNote, "title" | "content" | "icon">>) => void;
+  onChange: (
+    patch: Partial<Pick<AiNote, "title" | "content" | "icon" | "tags">>,
+  ) => void;
   onCreate: (template?: NoteTemplate) => void;
 };
 
@@ -134,6 +137,14 @@ export const NoteEditor = ({
               </button>
             </div>
           )}
+
+          <div className="note-editor__tags">
+            <TagSelect
+              value={note.tags ?? []}
+              onChange={(tags) => onChange({ tags })}
+              placeholder="添加标签（与标签管理 / 创作发布共用）"
+            />
+          </div>
 
           <NoteNovelEditor
             noteId={note.id}

@@ -1,6 +1,14 @@
 import { useEffect, useId, useMemo, useRef, useState, type DragEvent, type MouseEvent } from "react";
 import { App as AntdApp } from "antd";
-import { IconChevron, IconMore, IconPencil, IconPin, IconPlus, IconTrash } from "@/components/icons";
+import {
+  IconCheck,
+  IconChevron,
+  IconMore,
+  IconPencil,
+  IconPin,
+  IconPlus,
+  IconTrash,
+} from "@/components/icons";
 import { useChatStore } from "@/stores/useChatStore";
 import type { SessionGroup as PersistedGroup, SessionSummary } from "@/types";
 import { SessionDeleteDialog } from "./SessionDeleteDialog";
@@ -107,6 +115,31 @@ const IconFolder = () => (
       d="M3 7.5A1.5 1.5 0 0 1 4.5 6H9l1.8 1.8H19.5A1.5 1.5 0 0 1 21 9.3v8.2a1.5 1.5 0 0 1-1.5 1.5h-15A1.5 1.5 0 0 1 3 17.5v-10Z"
       stroke="currentColor"
       strokeWidth="1.8"
+      strokeLinejoin="round"
+    />
+  </svg>
+);
+
+const IconUngroup = () => (
+  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+    <path
+      d="M14 7h5v5"
+      stroke="currentColor"
+      strokeWidth="1.8"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+    />
+    <path
+      d="M19 7 12 14"
+      stroke="currentColor"
+      strokeWidth="1.8"
+      strokeLinecap="round"
+    />
+    <path
+      d="M11 7H6.5A1.5 1.5 0 0 0 5 8.5v9A1.5 1.5 0 0 0 6.5 19h9a1.5 1.5 0 0 0 1.5-1.5V13"
+      stroke="currentColor"
+      strokeWidth="1.8"
+      strokeLinecap="round"
       strokeLinejoin="round"
     />
   </svg>
@@ -617,64 +650,101 @@ export const SessionList = () => {
                   <span id={menuLabelId} className="sr-only">
                     会话操作
                   </span>
-                  <button
-                    type="button"
-                    className="session-item__menu-item"
-                    role="menuitem"
-                    onClick={() => void togglePin(s.id, isPinned)}
+
+                  <div
+                    className="session-item__menu-section session-item__menu-section--primary"
+                    role="group"
                   >
-                    <IconPin filled={isPinned} />
-                    <span>{isPinned ? "取消置顶" : "置顶"}</span>
-                  </button>
-                  <button
-                    type="button"
-                    className="session-item__menu-item"
-                    role="menuitem"
-                    onClick={() => startRename(s.id, s.title)}
-                  >
-                    <IconPencil />
-                    <span>重命名</span>
-                  </button>
+                    <button
+                      type="button"
+                      className="session-item__menu-item"
+                      role="menuitem"
+                      onClick={() => void togglePin(s.id, isPinned)}
+                    >
+                      <span className="session-item__menu-icon" aria-hidden>
+                        <IconPin filled={isPinned} />
+                      </span>
+                      <span className="session-item__menu-text">
+                        {isPinned ? "取消置顶" : "置顶"}
+                      </span>
+                    </button>
+                    <button
+                      type="button"
+                      className="session-item__menu-item"
+                      role="menuitem"
+                      onClick={() => startRename(s.id, s.title)}
+                    >
+                      <span className="session-item__menu-icon" aria-hidden>
+                        <IconPencil />
+                      </span>
+                      <span className="session-item__menu-text">重命名</span>
+                    </button>
+                  </div>
 
                   {sessionGroups.length > 0 && (
-                    <>
-                      <div className="session-item__menu-sep" role="separator" />
+                    <div
+                      className="session-item__menu-section session-item__menu-section--move"
+                      role="group"
+                    >
                       <div className="session-item__menu-label">移动到分组</div>
-                      {s.group_id && (
-                        <button
-                          type="button"
-                          className="session-item__menu-item"
-                          role="menuitem"
-                          onClick={() => void moveToGroup(s.id, null)}
-                        >
-                          <span>移出分组</span>
-                        </button>
-                      )}
-                      {sessionGroups.map((g) => (
-                        <button
-                          key={g.id}
-                          type="button"
-                          className={`session-item__menu-item${s.group_id === g.id ? " is-active" : ""}`}
-                          role="menuitem"
-                          disabled={s.group_id === g.id}
-                          onClick={() => void moveToGroup(s.id, g.id)}
-                        >
-                          <span>{g.name}</span>
-                        </button>
-                      ))}
-                    </>
+                      <div className="session-item__menu-scroll">
+                        {s.group_id && (
+                          <button
+                            type="button"
+                            className="session-item__menu-item"
+                            role="menuitem"
+                            onClick={() => void moveToGroup(s.id, null)}
+                          >
+                            <span className="session-item__menu-icon" aria-hidden>
+                              <IconUngroup />
+                            </span>
+                            <span className="session-item__menu-text">移出分组</span>
+                          </button>
+                        )}
+                        {sessionGroups.map((g) => {
+                          const active = s.group_id === g.id;
+                          return (
+                            <button
+                              key={g.id}
+                              type="button"
+                              className={`session-item__menu-item${active ? " is-active" : ""}`}
+                              role="menuitem"
+                              aria-current={active ? "true" : undefined}
+                              disabled={active}
+                              onClick={() => void moveToGroup(s.id, g.id)}
+                            >
+                              <span className="session-item__menu-icon" aria-hidden>
+                                <IconFolder />
+                              </span>
+                              <span className="session-item__menu-text">{g.name}</span>
+                              {active ? (
+                                <span className="session-item__menu-check" aria-hidden>
+                                  <IconCheck />
+                                </span>
+                              ) : null}
+                            </button>
+                          );
+                        })}
+                      </div>
+                    </div>
                   )}
 
-                  <div className="session-item__menu-sep" role="separator" />
-                  <button
-                    type="button"
-                    className="session-item__menu-item is-danger"
-                    role="menuitem"
-                    onClick={() => requestDelete(s.id, s.title)}
+                  <div
+                    className="session-item__menu-section session-item__menu-section--danger"
+                    role="group"
                   >
-                    <IconTrash />
-                    <span>删除</span>
-                  </button>
+                    <button
+                      type="button"
+                      className="session-item__menu-item is-danger"
+                      role="menuitem"
+                      onClick={() => requestDelete(s.id, s.title)}
+                    >
+                      <span className="session-item__menu-icon" aria-hidden>
+                        <IconTrash />
+                      </span>
+                      <span className="session-item__menu-text">删除</span>
+                    </button>
+                  </div>
                 </div>
               )}
             </div>
@@ -715,7 +785,9 @@ export const SessionList = () => {
           const open = isGroupOpen(g.id);
           const isCustom = Boolean(g.custom);
           const isRenaming = g.custom && editingGroupId === g.custom.id;
-          const isGroupMenuOpen = g.custom && groupMenuId === g.custom.id;
+          const isGroupMenuOpen = Boolean(
+            g.custom && groupMenuId === g.custom.id,
+          );
           const isFocused =
             (g.custom?.id ?? null) === focusedGroupId ||
             (g.id === UNGROUPED_ID && focusedGroupId === null);
@@ -730,6 +802,7 @@ export const SessionList = () => {
                 isCustom ? "is-custom" : "",
                 isFocused ? "is-focused" : "",
                 isDropTarget ? "is-drop-target" : "",
+                isGroupMenuOpen ? "is-menu-open" : "",
               ]
                 .filter(Boolean)
                 .join(" ")}
@@ -805,25 +878,38 @@ export const SessionList = () => {
                         className="session-item__menu session-group__menu"
                         role="menu"
                       >
-                        <button
-                          type="button"
-                          className="session-item__menu-item"
-                          role="menuitem"
-                          onClick={() => startRenameGroup(g.custom!)}
+                        <div
+                          className="session-item__menu-section session-item__menu-section--primary"
+                          role="group"
                         >
-                          <IconPencil />
-                          <span>重命名</span>
-                        </button>
-                        <div className="session-item__menu-sep" role="separator" />
-                        <button
-                          type="button"
-                          className="session-item__menu-item is-danger"
-                          role="menuitem"
-                          onClick={() => void handleDeleteGroup(g.custom!)}
+                          <button
+                            type="button"
+                            className="session-item__menu-item"
+                            role="menuitem"
+                            onClick={() => startRenameGroup(g.custom!)}
+                          >
+                            <span className="session-item__menu-icon" aria-hidden>
+                              <IconPencil />
+                            </span>
+                            <span className="session-item__menu-text">重命名</span>
+                          </button>
+                        </div>
+                        <div
+                          className="session-item__menu-section session-item__menu-section--danger"
+                          role="group"
                         >
-                          <IconTrash />
-                          <span>删除分组</span>
-                        </button>
+                          <button
+                            type="button"
+                            className="session-item__menu-item is-danger"
+                            role="menuitem"
+                            onClick={() => void handleDeleteGroup(g.custom!)}
+                          >
+                            <span className="session-item__menu-icon" aria-hidden>
+                              <IconTrash />
+                            </span>
+                            <span className="session-item__menu-text">删除分组</span>
+                          </button>
+                        </div>
                       </div>
                     )}
                   </div>

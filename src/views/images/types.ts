@@ -6,6 +6,7 @@ export type GeneratedImage = {
   path: string;
   created: number;
   remark?: string;
+  tags?: string[];
   updated?: number;
 };
 

@@ -8,7 +8,12 @@ fn pool(app: &AppHandle) -> sqlx::SqlitePool {
     app.state::<DbPool>().inner().0.clone()
 }
 
+fn parse_tags(raw: &str) -> Vec<String> {
+    serde_json::from_str::<Vec<String>>(raw).unwrap_or_default()
+}
+
 fn map_note(r: sqlx::sqlite::SqliteRow) -> CmsNote {
+    let tags_raw: String = r.try_get("tags").unwrap_or_else(|_| "[]".into());
     CmsNote {
         id: r.get("id"),
         title: r.get("title"),
@@ -19,6 +24,7 @@ fn map_note(r: sqlx::sqlite::SqliteRow) -> CmsNote {
         source_session_title: r.get("source_session_title"),
         source_message_id: r.get("source_message_id"),
         knowledge_id: r.get("knowledge_id"),
+        tags: parse_tags(&tags_raw),
         created_at: r.get("created"),
         updated_at: r.get("updated"),
     }
@@ -38,7 +44,7 @@ pub async fn load_notes(app: &AppHandle) -> Vec<CmsNote> {
     let p = pool(app);
     sqlx::query(
         "SELECT id, title, content, icon, group_id, source_session_id, source_session_title,
-                source_message_id, knowledge_id, created, updated
+                source_message_id, knowledge_id, tags, created, updated
          FROM cms_note WHERE yn = 0 ORDER BY updated DESC",
     )
     .fetch_all(&p)
@@ -74,11 +80,12 @@ pub async fn count_notes(app: &AppHandle) -> i64 {
 
 pub async fn save_note(app: &AppHandle, note: &CmsNote) -> Result<(), String> {
     let p = pool(app);
+    let tags = serde_json::to_string(&note.tags).unwrap_or_else(|_| "[]".into());
     sqlx::query(
         "INSERT INTO cms_note (
             id, title, content, icon, group_id, source_session_id, source_session_title,
-            source_message_id, knowledge_id, yn, created, updated
-         ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, 0, ?, ?)
+            source_message_id, knowledge_id, tags, yn, created, updated
+         ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 0, ?, ?)
          ON CONFLICT(id) DO UPDATE SET
            title = excluded.title,
            content = excluded.content,
@@ -88,6 +95,7 @@ pub async fn save_note(app: &AppHandle, note: &CmsNote) -> Result<(), String> {
            source_session_title = excluded.source_session_title,
            source_message_id = excluded.source_message_id,
            knowledge_id = excluded.knowledge_id,
+           tags = excluded.tags,
            yn = 0,
            updated = excluded.updated",
     )
@@ -100,6 +108,7 @@ pub async fn save_note(app: &AppHandle, note: &CmsNote) -> Result<(), String> {
     .bind(&note.source_session_title)
     .bind(&note.source_message_id)
     .bind(&note.knowledge_id)
+    .bind(&tags)
     .bind(note.created_at)
     .bind(note.updated_at)
     .execute(&p)
@@ -124,7 +133,7 @@ pub async fn get_note(app: &AppHandle, id: &str) -> Option<CmsNote> {
     let p = pool(app);
     sqlx::query(
         "SELECT id, title, content, icon, group_id, source_session_id, source_session_title,
-                source_message_id, knowledge_id, created, updated
+                source_message_id, knowledge_id, tags, created, updated
          FROM cms_note WHERE id = ? AND yn = 0",
     )
     .bind(id)
@@ -139,7 +148,7 @@ pub async fn list_by_message_id(app: &AppHandle, message_id: &str) -> Vec<CmsNot
     let p = pool(app);
     sqlx::query(
         "SELECT id, title, content, icon, group_id, source_session_id, source_session_title,
-                source_message_id, knowledge_id, created, updated
+                source_message_id, knowledge_id, tags, created, updated
          FROM cms_note
          WHERE yn = 0 AND source_message_id = ?
          ORDER BY updated DESC",

@@ -1,12 +1,12 @@
-import type { BusinessMapState, MapDeadline } from "../types";
+import type { NavMapState } from "../types";
 
 const id = () =>
   typeof crypto !== "undefined" && crypto.randomUUID
     ? crypto.randomUUID()
     : `m-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`;
 
-/** 业务地图默认数据（自媒体运营语境） */
-export const createSeedState = (): BusinessMapState => ({
+/** 导航配置默认数据（自媒体运营语境；与扩展导航同源） */
+export const createSeedState = (): NavMapState => ({
   note: "",
   favorites: [
     { id: id(), title: "智能会话", desc: "Ask / Agent / Search 工作台", mark: "聊", url: "#/chat", tone: "red" },
@@ -231,53 +231,3 @@ export const createSeedState = (): BusinessMapState => ({
   ],
   metrics: [],
 });
-
-/** 示例里程碑（相对今天） */
-export const buildDeadlines = (now = new Date()): MapDeadline[] => {
-  const year = now.getFullYear();
-  const end = new Date(year, 11, 31);
-  const msDay = 86400000;
-  const daysLeft = Math.max(0, Math.ceil((end.getTime() - now.getTime()) / msDay));
-  const weeksLeft = Math.ceil(daysLeft / 7);
-
-  const holiday = (month: number, day: number, label: string): MapDeadline => {
-    let target = new Date(year, month - 1, day);
-    if (target.getTime() < now.getTime()) {
-      target = new Date(year + 1, month - 1, day);
-    }
-    return {
-      id: label,
-      label,
-      days: Math.max(0, Math.ceil((target.getTime() - now.getTime()) / msDay)),
-    };
-  };
-
-  const holidays = [
-    holiday(1, 1, "元旦"),
-    holiday(1, 29, "春节"),
-    holiday(2, 14, "情人节"),
-    holiday(3, 8, "妇女节"),
-    holiday(3, 15, "消费者日"),
-    holiday(4, 5, "清明"),
-    holiday(5, 1, "劳动节"),
-    holiday(5, 4, "青年节"),
-    holiday(5, 20, "520"),
-    holiday(6, 1, "儿童节"),
-    holiday(6, 18, "618"),
-    holiday(7, 7, "七夕"),
-    holiday(9, 10, "教师节"),
-    holiday(10, 1, "国庆"),
-    holiday(11, 11, "双十一"),
-    holiday(12, 12, "双十二"),
-    holiday(12, 25, "圣诞"),
-  ].sort((a, b) => a.days - b.days);
-
-  return [
-    {
-      id: "year",
-      label: `${year} 年剩 ${weeksLeft} 周 · 距年底 ${daysLeft} 天`,
-      days: daysLeft,
-    },
-    ...holidays,
-  ];
-};

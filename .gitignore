@@ -19,6 +19,10 @@ release
 .env.*
 !.env.example
 
+# README 裁剪备份 / 生成预览（要推精简版请用 pnpm readme:github:write）
+README.md.bak
+README.github.md
+
 # Editor directories and files
 .vscode/*
 !.vscode/extensions.json

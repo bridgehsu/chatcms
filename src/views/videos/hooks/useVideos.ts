@@ -88,15 +88,19 @@ export const useVideos = () => {
     }
   }, []);
 
-  const updateMeta = useCallback(async (id: string, title: string, note: string) => {
-    const updated = await invoke<GeneratedVideo>("video_update", {
-      id,
-      title,
-      note,
-    });
-    setVideos((prev) => prev.map((v) => (v.id === id ? updated : v)));
-    return updated;
-  }, []);
+  const updateMeta = useCallback(
+    async (id: string, title: string, note: string, tags?: string[]) => {
+      const updated = await invoke<GeneratedVideo>("video_update", {
+        id,
+        title,
+        remark: note,
+        tags: tags ?? [],
+      });
+      setVideos((prev) => prev.map((v) => (v.id === id ? updated : v)));
+      return updated;
+    },
+    [],
+  );
 
   const remove = useCallback(async (id: string) => {
     await invoke("video_delete", { id });

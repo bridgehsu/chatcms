@@ -26,7 +26,7 @@ export const ScriptsPage = () => {
         const result = await invoke<ScriptPackagePage>("script_pkg_list_page", {
           query: params?.name?.trim() || null,
           page: params?.pageNum ?? 1,
-          pageSize: params?.pageSize ?? 10,
+          pageSize: params?.pageSize ?? 20,
         });
         setPlatformOptions((prev) =>
           mergePlatformOptions(prev, collectPlatforms(result.items)),
@@ -186,7 +186,7 @@ export const ScriptsPage = () => {
   );
 
   return (
-    <div className="page page-scroll">
+    <div className="page">
       <CabinX
         api={api}
         columns={columns}

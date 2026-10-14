@@ -1,4 +1,4 @@
-/** 业务地图 */
+/** 导航配置 */
 export const IconMap = () => (
   <svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true">
     <path

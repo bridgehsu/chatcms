@@ -5,8 +5,10 @@ import {
   IconChannels,
   IconChat,
   IconContent,
+  IconCreations,
   IconCron,
   IconImages,
+  IconTags,
   IconLock,
   IconMap,
   IconMcp,
@@ -68,16 +70,22 @@ export const NAV_ENTRIES: NavEntry[] = [
         Icon: IconChat,
       },
       {
-        path: "/map",
-        label: "业务地图",
-        description: "分区入口、笔记与截止提醒，一览业务全貌",
-        Icon: IconMap,
+        path: "/creations",
+        label: "创作发布",
+        description: "动态 / 文章 / 视频草稿；手动新增编辑，后续可接 AI 成稿",
+        Icon: IconCreations,
       },
       {
         path: "/content",
         label: "内容管理",
         description: "Notion 风格 AI 笔记，沉淀选题与成稿",
         Icon: IconContent,
+      },
+      {
+        path: "/tags",
+        label: "标签管理",
+        description: "统一标签词表；创作 / 笔记 / 图片 / 视频共用",
+        Icon: IconTags,
       },
       {
         path: "/images",
@@ -105,6 +113,12 @@ export const NAV_ENTRIES: NavEntry[] = [
         label: "账号管理",
         description: "本机平台账号与密钥，主密码保险柜保护",
         Icon: IconAccounts,
+      },
+      {
+        path: "/nav",
+        label: "导航配置",
+        description: "常用工具与分类网站；浏览器扩展「导航」Tab 同源",
+        Icon: IconMap,
       },
       {
         path: "/scripts",
@@ -240,6 +254,8 @@ export const titleForPath = (pathname: string): string => {
   if (pathname === "/images/generate") return "AI 生成图片";
   if (pathname === "/videos/generate" || pathname === "/videos/studio") return "制片";
   if (pathname.match(/^\/scripts\/[^/]+\/edit$/)) return "编辑脚本";
+  if (pathname === "/creations/new") return "新增创作";
+  if (pathname.match(/^\/creations\/[^/]+\/edit$/)) return "编辑创作";
   return leafForPath(pathname)?.label ?? "ChatCMS";
 };
 
