@@ -4,7 +4,6 @@ import {
   IconChevron,
   IconGithub,
   IconGlobe,
-  IconLogout,
   IconNav,
   IconPencil,
   IconSidebar,
@@ -26,11 +25,20 @@ const GROUPS_KEY = "chatcms.sidebar.groups.v1";
 const readGroupOpen = (): Record<string, boolean> => {
   try {
     const raw = localStorage.getItem(GROUPS_KEY);
-    if (!raw) return { workbench: true, workspace: true, settings: true, "media-ops": true };
+    if (!raw) {
+      return { create: true, publish: true, observe: true, workspace: true, settings: true };
+    }
     const parsed = JSON.parse(raw) as Record<string, boolean>;
-    return { workbench: true, workspace: true, settings: true, "media-ops": true, ...parsed };
+    return {
+      create: true,
+      publish: true,
+      observe: true,
+      workspace: true,
+      settings: true,
+      ...parsed,
+    };
   } catch {
-    return { workbench: true, workspace: true, settings: true, "media-ops": true };
+    return { create: true, publish: true, observe: true, workspace: true, settings: true };
   }
 };
 
@@ -299,26 +307,7 @@ export const Sidebar = () => {
         </nav>
 
         <div className="sidebar-bottom">
-          <button
-            type="button"
-            className="sidebar-icon-btn sidebar-icon-btn--logout"
-            aria-label="退出"
-            title="退出"
-          >
-            <IconLogout />
-          </button>
           <div className="sidebar-bottom__utils">
-            <ThemeToggle />
-            <a
-              href="https://github.com/chatcms"
-              target="_blank"
-              rel="noreferrer"
-              className="sidebar-icon-btn"
-              aria-label="GitHub"
-              title="GitHub"
-            >
-              <IconGithub />
-            </a>
             <a
               href="https://chatcms.org"
               target="_blank"
@@ -329,17 +318,28 @@ export const Sidebar = () => {
             >
               <IconGlobe />
             </a>
-            <button
-              type="button"
-              className="sidebar-icon-btn sidebar-toggle"
-              aria-label={expanded ? "收起导航" : "展开导航"}
-              aria-expanded={expanded}
-              title={expanded ? "收起导航" : "展开导航"}
-              onClick={() => setExpanded((v) => !v)}
+            <a
+              href="https://github.com/chatcms"
+              target="_blank"
+              rel="noreferrer"
+              className="sidebar-icon-btn"
+              aria-label="GitHub"
+              title="GitHub"
             >
-              <IconSidebar />
-            </button>
+              <IconGithub />
+            </a>
+            <ThemeToggle />
           </div>
+          <button
+            type="button"
+            className="sidebar-icon-btn sidebar-toggle"
+            aria-label={expanded ? "收起导航" : "展开导航"}
+            aria-expanded={expanded}
+            title={expanded ? "收起导航" : "展开导航"}
+            onClick={() => setExpanded((v) => !v)}
+          >
+            <IconSidebar />
+          </button>
         </div>
       </aside>
 

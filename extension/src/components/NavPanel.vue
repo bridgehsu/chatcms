@@ -335,7 +335,7 @@ async function openLink(link: MapLink) {
         <div v-if="loading" class="nav__state">加载中…</div>
         <div v-else-if="isEmpty" class="nav__state">
           <strong>暂无数据</strong>
-          <span>请先在桌面「渠道中心 → 导航配置」维护入口，或点击右上角添加</span>
+          <span>请先在桌面「导航配置」维护入口，或点击右上角添加</span>
         </div>
         <div v-else-if="searchEmpty" class="nav__state">
           <strong>无匹配结果</strong>

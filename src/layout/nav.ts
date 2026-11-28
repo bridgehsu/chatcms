@@ -54,30 +54,25 @@ export type NavGroup = {
 
 export type NavEntry = NavLeaf | NavGroup;
 
-/** 侧栏导航：干活区平铺 + 智能配置 / 系统设置分组 */
+/** 侧栏导航：智能会话 + 内容管理 / 发布中心 / 观测评测 / 智能配置 / 系统设置 */
 export const NAV_ENTRIES: NavEntry[] = [
   {
-    kind: "group",
-    id: "workbench",
-    label: "工作台",
+    kind: "leaf",
+    path: "/chat",
+    label: "智能会话",
+    description: "Ask / Agent / Search：问答、工具干活与知识检索",
     Icon: IconChat,
-    defaultPath: "/chat",
+  },
+  {
+    kind: "group",
+    id: "create",
+    label: "内容管理",
+    Icon: IconContent,
+    defaultPath: "/content",
     children: [
       {
-        path: "/chat",
-        label: "智能会话",
-        description: "Ask / Agent / Search：问答、工具干活与知识检索",
-        Icon: IconChat,
-      },
-      {
-        path: "/creations",
-        label: "创作发布",
-        description: "动态 / 文章 / 视频草稿；手动新增编辑，后续可接 AI 成稿",
-        Icon: IconCreations,
-      },
-      {
         path: "/content",
-        label: "内容管理",
+        label: "笔记管理",
         description: "Notion 风格 AI 笔记，沉淀选题与成稿",
         Icon: IconContent,
       },
@@ -103,22 +98,22 @@ export const NAV_ENTRIES: NavEntry[] = [
   },
   {
     kind: "group",
-    id: "media-ops",
-    label: "渠道中心",
+    id: "publish",
+    label: "发布中心",
     Icon: IconMedia,
-    defaultPath: "/accounts",
+    defaultPath: "/creations",
     children: [
+      {
+        path: "/creations",
+        label: "内容创作",
+        description: "动态 / 文章 / 视频草稿；手动新增编辑，后续可接 AI 成稿",
+        Icon: IconCreations,
+      },
       {
         path: "/accounts",
         label: "账号管理",
         description: "本机平台账号与密钥，主密码保险柜保护",
         Icon: IconAccounts,
-      },
-      {
-        path: "/nav",
-        label: "导航配置",
-        description: "常用工具与分类网站；浏览器扩展「导航」Tab 同源",
-        Icon: IconMap,
       },
       {
         path: "/scripts",
@@ -127,10 +122,37 @@ export const NAV_ENTRIES: NavEntry[] = [
         Icon: IconMedia,
       },
       {
+        path: "/nav",
+        label: "导航配置",
+        description: "常用工具与分类网站；浏览器扩展「导航」Tab 同源",
+        Icon: IconMap,
+      },
+      {
         path: "/schedules",
         label: "调度中心",
         description: "任务工作流：串联多个插件脚本，浏览器插件可 @任务 执行",
         Icon: IconCron,
+      },
+    ],
+  },
+  {
+    kind: "group",
+    id: "observe",
+    label: "观测评测",
+    Icon: IconObserve,
+    defaultPath: "/settings/observability",
+    children: [
+      {
+        path: "/settings/eval",
+        label: "意图评测",
+        description: "意图规则离线 case 批跑，查看准确率与失败样例",
+        Icon: IconEval,
+      },
+      {
+        path: "/settings/observability",
+        label: "运行观测",
+        description: "会话链路（含 Ask/Agent/Search）与工具权限审计",
+        Icon: IconObserve,
       },
     ],
   },
@@ -197,18 +219,6 @@ export const NAV_ENTRIES: NavEntry[] = [
         label: "权限管理",
         description: "自定义权限模式，控制工具调用的授权策略",
         Icon: IconLock,
-      },
-      {
-        path: "/settings/eval",
-        label: "意图评测",
-        description: "意图规则离线 case 批跑，查看准确率与失败样例",
-        Icon: IconEval,
-      },
-      {
-        path: "/settings/observability",
-        label: "运行观测",
-        description: "会话链路（含 Ask/Agent/Search）与工具权限审计",
-        Icon: IconObserve,
       },
       {
         path: "/settings/channels",

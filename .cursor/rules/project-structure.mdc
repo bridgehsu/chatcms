@@ -64,16 +64,16 @@ src/
 ├── App.tsx / main.tsx      # HashRouter + 一级路由
 ├── layout/
 │   ├── AppLayout.tsx       # Sidebar + Topbar + Outlet
-│   ├── nav.ts              # 导航：工作台 / 渠道中心 / 智能配置 / 系统设置分组
+│   ├── nav.ts              # 导航：智能会话 / 内容管理 / 发布中心 / 观测评测 / 智能配置 / 系统设置
 │   └── components/         # Sidebar、Topbar、ThemeToggle、PageShell
 ├── views/
 │   ├── chat/               # 智能会话（@脚本/技能/MCP；助手回复一键保存 / AI整理）
-│   ├── content/            # 内容管理 · AI 笔记（SQLite cms_note；Novel 富文本；桥接 knowledge 供 Agent 检索）
+│   ├── content/            # 笔记管理 · AI 笔记（SQLite cms_note；Novel 富文本；桥接 knowledge 供 Agent 检索）
 │   ├── creations/          # 创作发布 · 列表 CabinX；pages/EditPage 新增/编辑（按 kind；关联笔记/图/视频/标签）
 │   ├── tags/               # 标签管理 · CabinX CRUD（跨创作/内容/图片/视频共用词表）
 │   ├── images/             # 图片工厂 · AI 生图与本地保存
 │   ├── videos/             # 视频工厂 · AI 生视频 / MPT 口播工程页 / 本地保存
-│   ├── schedules/          # 调度中心（渠道中心）· 任务工作流：串联插件脚本，可 @任务
+│   ├── schedules/          # 调度中心（发布中心）· 任务工作流：串联插件脚本，可 @任务
 │   ├── skills/             # 技能管理 · OpenClaw SKILL.md CRUD
 │   ├── agents/             # 代理管理 · 多 Agent 档案 / 技能白名单 / 渠道脚本绑定
 │   ├── mcp/                # MCP 管理 · 表格/预设/工具列表
@@ -83,7 +83,7 @@ src/
 │   ├── settings/           # 全局配置 / 权限 / 意图评测 / 运行观测（审计+会话链路）/ 渠道；知识库页文件亦在此（导航在智能配置）
 │   ├── scripts/            # 插件脚本：index 列表；pages/EditPage 编排；components/{SideHeader,MetaForm,FilePanel,EditorPane,…}
 │   ├── crawler/            # 采集 Worker 页已从导航下线（旧路由重定向到账号管理）
-│   ├── accounts/           # 账号管理（渠道中心 · 本地密码本）
+│   ├── accounts/           # 账号管理（发布中心 · 本地密码本）
 │   ├── nav/                # 导航配置 · CabinX 表格（常用工具 / 分类入口；同源 business_map）
 │   └── publish/            # 发布到浏览器插件（自动填表桥接弹窗）
 ├── components/
