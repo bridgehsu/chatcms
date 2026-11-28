@@ -5,26 +5,26 @@ import { withBase } from "vitepress";
 const faqs = [
   {
     q: "ChatCMS 是什么？",
-    a: "面向新媒体种草的开源桌面 Agent：采集、写作、生图生视频、多平台发布在同一本机工作台完成，数据与账号留在你自己的机器上。",
+    a: "开源 AI 内容管理系统：用智能会话与媒体工厂生成内容，用笔记 / 标签 / 草稿管理素材，再经浏览器插件桥接到平台填表发布。数据与账号留在本机。",
   },
   {
     q: "适合谁用？",
-    a: "品牌与电商运营、达人工作室、独立创作者，以及需要私有化或二开的技术团队。",
+    a: "需要本机生成与管理内容的创作者、内容团队，以及要私有化或二开的技术团队。",
   },
   {
     q: "和云端 SaaS 有什么不同？",
-    a: "本地优先。会话、素材、账号保险柜落在本机，权限与审计可查，敏感品类与账号策略不必上云。",
+    a: "本地优先。会话、素材、账号保险柜落在本机，工具执行有权限与审计，不必把内容管线交给第三方云。",
   },
   {
     q: "可以二开和私有化吗？",
-    a: "可以。源码开放，Skills / MCP / 模型可插拔，可按品类扩展 Agent 角色与发布流水线。",
+    a: "可以。源码开放，Skills / MCP / 模型可插拔，可按业务扩展 Agent 角色、脚本与发布流程。",
   },
 ];
 
 /** 首页媒体平台：按场景分组（静态，不滚动） */
 const platformGroups = [
   {
-    title: "图文种草",
+    title: "图文 / 长文",
     items: [
       { logo: "xiaohongshu", name: "小红书" },
       { logo: "wechat", name: "微信公众号" },
@@ -39,13 +39,6 @@ const platformGroups = [
       { logo: "wechat-channels", name: "视频号" },
       { logo: "kuaishou", name: "快手" },
       { logo: "bilibili", name: "哔哩哔哩" },
-    ],
-  },
-  {
-    title: "海外渠道",
-    items: [
-      { logo: "x", name: "X / Twitter" },
-      { logo: "linkedin", name: "LinkedIn" },
     ],
   },
 ];
@@ -87,11 +80,11 @@ onUnmounted(() => {
     <header class="lp-hero">
       <p class="lp-brand"><span>ChatCMS</span> 开源 · 本地</p>
       <h1 class="lp-title">
-        新媒体智能体工作台
-        <em>从灵感到发布，一条链路自动完成</em>
+        开源 AI 内容管理系统
+        <em>生成 · 管理 · 发布，本机一条链路</em>
       </h1>
       <p class="lp-sub">
-        开源桌面端。选题、文案、成片、采集与多平台发布一站完成，少切换工具，数据留在本机。
+        开源桌面端。用 AI 生成文案与图视频，用笔记与草稿统一管理，再经浏览器插件填表发布——数据留在本机。
       </p>
       <div class="lp-actions">
         <div class="lp-actions__btns">
@@ -184,7 +177,7 @@ onUnmounted(() => {
       <p class="lp-kicker">为什么需要</p>
       <h2 class="lp-h2">别再当人肉内容中台</h2>
       <p class="lp-body">
-        选题、文案、出图、发稿拆在十几个工具里。ChatCMS 把种草生产装回一张桌面——团队只处理真正要拍板的事。
+        生成、整理、发稿拆在十几个工具里。ChatCMS 把 AI 生成、素材管理与发布桥接装回一张桌面——你只处理要拍板的事。
       </p>
     </section>
 
@@ -194,12 +187,12 @@ onUnmounted(() => {
         <p class="lp-kicker">多角色协作</p>
         <h2 class="lp-h2">主脑调度，角色上场</h2>
         <p class="lp-body">
-          为策划、文案、视觉、剪辑配置不同 Agent。主脑负责任务节奏，子代理并行产出，像一支随时在线的种草小队。
+          为写作、视觉、剪辑等场景配置不同 Agent。主脑负责任务节奏，子代理按技能与工具协作产出。
         </p>
       </div>
       <ul class="lp-roles">
-        <li><strong>种草主脑</strong><span>拆解任务 · 调度角色</span></li>
-        <li><strong>文案 Agent</strong><span>大纲 · 成稿 · 话术</span></li>
+        <li><strong>主脑 Agent</strong><span>拆解任务 · 调度角色</span></li>
+        <li><strong>文案 Agent</strong><span>大纲 · 成稿 · 改写</span></li>
         <li><strong>视觉 Agent</strong><span>封面 · 图文 brief</span></li>
         <li><strong>剪辑 Agent</strong><span>口播 · 成片节奏</span></li>
       </ul>
@@ -207,13 +200,12 @@ onUnmounted(() => {
 
     <section class="lp-pipeline">
       <p class="lp-kicker">全链路</p>
-      <h2 class="lp-h2">洞察 → 创作 → 发布 → 复盘</h2>
-      <p class="lp-body">采集与知识库、笔记与媒体工厂、发布桥接与权限审计，串在同一工作台。</p>
+      <h2 class="lp-h2">生成 → 管理 → 发布</h2>
+      <p class="lp-body">智能会话与媒体工厂、笔记标签与创作草稿、账号与插件填表桥接，串在同一工作台。</p>
       <ol class="lp-pipe">
-        <li><span>01</span><strong>洞察</strong></li>
-        <li><span>02</span><strong>创作</strong></li>
+        <li><span>01</span><strong>生成</strong></li>
+        <li><span>02</span><strong>管理</strong></li>
         <li><span>03</span><strong>发布</strong></li>
-        <li><span>04</span><strong>复盘</strong></li>
       </ol>
       <a class="lp-more" :href="withBase('/guide/overview')">了解产品能力</a>
     </section>
@@ -243,12 +235,12 @@ onUnmounted(() => {
           <p>启动 ChatCMS，接入模型供应商。</p>
         </li>
         <li>
-          <strong>配置种草角色</strong>
-          <p>建立文案 / 视觉 / 剪辑 Agent。</p>
+          <strong>配置 Agent</strong>
+          <p>建立写作 / 视觉 / 剪辑等角色与技能。</p>
         </li>
         <li>
-          <strong>下达种草任务</strong>
-          <p>用 Agent 模式从洞察走到发布。</p>
+          <strong>跑通内容链路</strong>
+          <p>用 Agent 生成，整理进草稿，再桥接填表发布。</p>
         </li>
       </ol>
     </section>
@@ -258,16 +250,16 @@ onUnmounted(() => {
       <h2 class="lp-h2">以前要开五个软件的事</h2>
       <div class="lp-examples__grid">
         <article>
-          <span>文案</span>
-          <p>写一篇小红书种草：气垫粉底，避雷假白</p>
+          <span>生成</span>
+          <p>写一篇产品介绍短文，并生成配套封面图</p>
         </article>
         <article>
-          <span>成片</span>
-          <p>按口播稿做成 9:16，8 秒，字幕偏大</p>
+          <span>管理</span>
+          <p>把成稿、图片、标签收进笔记与创作草稿</p>
         </article>
         <article>
           <span>发布</span>
-          <p>对接发布桥接，准备发到小红书</p>
+          <p>经发布桥接填到小红书创作者页（不自动点发布）</p>
         </article>
       </div>
     </section>
@@ -284,7 +276,7 @@ onUnmounted(() => {
     </section>
 
     <section class="lp-finale">
-      <h2 class="lp-h2">把种草生产，留在自己的机器上</h2>
+      <h2 class="lp-h2">把内容生产，留在自己的机器上</h2>
       <p class="lp-body">开源、本机、可扩展。你决定节奏与数据边界。</p>
       <div class="lp-actions">
         <a class="lp-btn lp-btn--primary" :href="withBase('/guide/getting-started')"
@@ -801,7 +793,7 @@ onUnmounted(() => {
 .lp-pipe {
   list-style: none;
   display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
+  grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 12px;
   margin: 2.5rem 0 0;
   padding: 0;

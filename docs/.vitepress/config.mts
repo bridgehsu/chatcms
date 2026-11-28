@@ -12,7 +12,7 @@ const githubIoRedirect = `(function(){var h=location.hostname;if(h!=="bridgehsu.
 
 export default defineConfig({
   title: "ChatCMS",
-  description: "开源新媒体种草 Agent：本地优先，采集·写作·生图生视频·多平台发布一体",
+  description: "开源 AI 内容管理系统：本地优先，生成·管理·发布一体",
   lang: "zh-CN",
   base,
   cleanUrls: true,

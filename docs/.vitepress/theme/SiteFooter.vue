@@ -30,7 +30,7 @@ function iconHtml(icon: DefaultTheme.SocialLinkIcon): string {
   <footer v-if="show" class="site-footer">
     <div class="site-footer__inner">
       <div class="site-footer__left">
-        <p class="site-footer__msg">开源新媒体种草 Agent · 本地优先 · 可私有化</p>
+        <p class="site-footer__msg">开源 AI 内容管理系统 · 本地优先 · 可私有化</p>
         <p class="site-footer__copy">Copyright © ChatCMS contributors</p>
       </div>
       <div v-if="links.length" class="site-footer__social" aria-label="社交媒体">
