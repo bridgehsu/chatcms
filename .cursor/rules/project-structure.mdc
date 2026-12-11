@@ -64,7 +64,7 @@ src/
 ├── App.tsx / main.tsx      # HashRouter + 一级路由
 ├── layout/
 │   ├── AppLayout.tsx       # Sidebar + Topbar + Outlet
-│   ├── nav.ts              # 导航：智能会话 / 内容管理 / 发布中心 / 观测评测 / 智能配置 / 系统设置
+│   ├── nav.ts              # 导航：智能会话 / 导航配置 / 插件脚本 / 调度中心 + 内容管理 / 发布中心 / 观测评测 / 智能配置 / 系统设置
 │   └── components/         # Sidebar、Topbar、ThemeToggle、PageShell
 ├── views/
 │   ├── chat/               # 智能会话（@脚本/技能/MCP；助手回复一键保存 / AI整理）
@@ -73,7 +73,7 @@ src/
 │   ├── tags/               # 标签管理 · CabinX CRUD（跨创作/内容/图片/视频共用词表）
 │   ├── images/             # 图片工厂 · AI 生图与本地保存
 │   ├── videos/             # 视频工厂 · AI 生视频 / MPT 口播工程页 / 本地保存
-│   ├── schedules/          # 调度中心（发布中心）· 任务工作流：串联插件脚本，可 @任务
+│   ├── schedules/          # 调度中心 · 任务工作流：串联插件脚本，可 @任务
 │   ├── skills/             # 技能管理 · OpenClaw SKILL.md CRUD
 │   ├── agents/             # 代理管理 · 多 Agent 档案 / 技能白名单 / 渠道脚本绑定
 │   ├── mcp/                # MCP 管理 · 表格/预设/工具列表

@@ -54,7 +54,7 @@ export type NavGroup = {
 
 export type NavEntry = NavLeaf | NavGroup;
 
-/** 侧栏导航：智能会话 + 内容管理 / 发布中心 / 观测评测 / 智能配置 / 系统设置 */
+/** 侧栏导航：智能会话 / 导航配置 / 插件脚本 / 调度中心 + 内容管理 / 发布中心 / 观测评测 / 智能配置 / 系统设置 */
 export const NAV_ENTRIES: NavEntry[] = [
   {
     kind: "leaf",
@@ -62,6 +62,27 @@ export const NAV_ENTRIES: NavEntry[] = [
     label: "智能会话",
     description: "Ask / Agent / Search：问答、工具干活与知识检索",
     Icon: IconChat,
+  },
+  {
+    kind: "leaf",
+    path: "/nav",
+    label: "导航配置",
+    description: "常用工具与分类网站；浏览器扩展「导航」Tab 同源",
+    Icon: IconMap,
+  },
+  {
+    kind: "leaf",
+    path: "/scripts",
+    label: "插件脚本",
+    description: "多文件 JS 脚本包；单步页面动作，供任务串联或插件 @",
+    Icon: IconMedia,
+  },
+  {
+    kind: "leaf",
+    path: "/schedules",
+    label: "调度中心",
+    description: "任务工作流：串联多个插件脚本，浏览器插件可 @任务 执行",
+    Icon: IconCron,
   },
   {
     kind: "group",
@@ -100,7 +121,7 @@ export const NAV_ENTRIES: NavEntry[] = [
     kind: "group",
     id: "publish",
     label: "发布中心",
-    Icon: IconMedia,
+    Icon: IconCreations,
     defaultPath: "/creations",
     children: [
       {
@@ -114,24 +135,6 @@ export const NAV_ENTRIES: NavEntry[] = [
         label: "账号管理",
         description: "本机平台账号与密钥，主密码保险柜保护",
         Icon: IconAccounts,
-      },
-      {
-        path: "/scripts",
-        label: "插件脚本",
-        description: "多文件 JS 脚本包；单步页面动作，供任务串联或插件 @",
-        Icon: IconMedia,
-      },
-      {
-        path: "/nav",
-        label: "导航配置",
-        description: "常用工具与分类网站；浏览器扩展「导航」Tab 同源",
-        Icon: IconMap,
-      },
-      {
-        path: "/schedules",
-        label: "调度中心",
-        description: "任务工作流：串联多个插件脚本，浏览器插件可 @任务 执行",
-        Icon: IconCron,
       },
     ],
   },
